@@ -1,0 +1,15 @@
+{
+  "name": "bikedash",
+  "private": true,
+  "description": "Лендинг прокату велосипедів BikeDash",
+  "scripts": {
+    "build:css": "tailwindcss -c tailwind.config.js -i css/tailwind.input.css -o css/tailwind.min.css --minify && esbuild css/style.css --minify --outfile=css/style.min.css",
+    "build:js": "esbuild js/widget.js --minify --outfile=js/widget.min.js && esbuild js/main.js --minify --outfile=js/main.min.js",
+    "build:public": "node scripts/build-public.mjs",
+    "build": "npm run build:css && npm run build:js && npm run build:public"
+  },
+  "devDependencies": {
+    "esbuild": "^0.24.0",
+    "tailwindcss": "^3.4.17"
+  }
+}

@@ -1,0 +1,109 @@
+# ==========================================================================
+#  BikeDash — CI/CD: перевірка коду та деплой на Vercel (ЛР12, етап 13)
+#  Запускається при кожному push у гілку main (а також вручну з вкладки Actions).
+#  Схема Vercel «prebuilt»: збираємо сайт у GitHub Actions і відправляємо
+#  на Vercel уже готовий результат (vercel pull → vercel build → vercel deploy --prebuilt).
+#  npm run build складає сайт у папку public/ (вказана у vercel.json як outputDirectory).
+# ==========================================================================
+name: Deploy to Vercel (Production)
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:          # ручний запуск: Actions → Deploy to Vercel → Run workflow
+
+# Не запускати два деплої одночасно: новий push скасовує попередній незавершений
+concurrency:
+  group: vercel-production
+  cancel-in-progress: true
+
+# Мінімальні права для токена GitHub (лише читання коду)
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: 20
+  VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+  VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+
+jobs:
+  # ------------------------------------------------------------------------
+  # 1. Перевірка коду: якщо тут помилка — деплой не запуститься
+  # ------------------------------------------------------------------------
+  check:
+    name: Перевірка коду
+    runs-on: ubuntu-latest
+    steps:
+      - name: Отримати код репозиторію
+        uses: actions/checkout@v4
+
+      - name: Встановити Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Встановити інструменти збірки (Tailwind CLI, esbuild)
+        run: |
+          if [ -f package-lock.json ]; then npm ci; else npm install --no-audit --no-fund; fi
+
+      - name: Перевірити синтаксис JavaScript
+        run: |
+          node --check js/widget.js
+          node --check js/main.js
+
+      - name: Перевірити JSON-конфігурації
+        run: |
+          node -e "JSON.parse(require('fs').readFileSync('vercel.json', 'utf8')); console.log('vercel.json — OK')"
+          node -e "JSON.parse(require('fs').readFileSync('package.json', 'utf8')); console.log('package.json — OK')"
+
+      - name: Зібрати сайт у public/ (npm run build)
+        run: npm run build
+
+      - name: Перевірити, що всі локальні файли з index.html є в public/
+        working-directory: public
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const html = fs.readFileSync('index.html', 'utf8');
+          // локальні посилання src/href на css, js, шрифти, зображення (без http://, # та ?)
+          const re = /(?:src|href|srcset)="([^"#:?]+\.(?:css|js|svg|woff2|webp|avif|jpe?g|png|html))"/g;
+          const refs = [...new Set([...html.matchAll(re)].map((m) => m[1]))];
+          const missing = refs.filter((ref) => !fs.existsSync(ref));
+          if (missing.length) {
+            console.error('Відсутні файли:', missing);
+            process.exit(1);
+          }
+          console.log(`Перевірено локальних посилань: ${refs.length} — усі файли на місці`);
+          NODE
+
+  # ------------------------------------------------------------------------
+  # 2. Деплой на Vercel — лише після успішної перевірки
+  # ------------------------------------------------------------------------
+  deploy:
+    name: Деплой на Vercel (production)
+    needs: check
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://bikedash.vercel.app
+    steps:
+      - name: Отримати код репозиторію
+        uses: actions/checkout@v4
+
+      - name: Встановити Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Встановити Vercel CLI
+        run: npm install --global vercel@latest
+
+      - name: Отримати налаштування проєкту з Vercel
+        run: vercel pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}
+
+      - name: Зібрати сайт (vercel build)
+        run: vercel build --prod --token=${{ secrets.VERCEL_TOKEN }}
+
+      - name: Опублікувати на Vercel (production)
+        run: vercel deploy --prebuilt --prod --token=${{ secrets.VERCEL_TOKEN }}

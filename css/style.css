@@ -1,4 +1,72 @@
 /* ==========================================================================
+   ЛР12. ШРИФТИ — локальні копії (без блокуючого запиту до Google Fonts).
+   Змінні шрифти (variable), підмножини завантажуються лише за потреби (unicode-range).
+   ========================================================================== */
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('../assets/fonts/inter-latin-wght-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('../assets/fonts/inter-latin-ext-wght-normal.woff2') format('woff2');
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('../assets/fonts/inter-cyrillic-wght-normal.woff2') format('woff2');
+  unicode-range: U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;
+}
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('../assets/fonts/inter-cyrillic-ext-wght-normal.woff2') format('woff2');
+  unicode-range: U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F;
+}
+
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url('../assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url('../assets/fonts/plus-jakarta-sans-latin-ext-wght-normal.woff2') format('woff2');
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url('../assets/fonts/plus-jakarta-sans-cyrillic-ext-wght-normal.woff2') format('woff2');
+  unicode-range: U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F;
+}
+
+/* ==========================================================================
    BIKEDASH — DESIGN SYSTEM TOKENS & STYLES (ЛР №4–№5, версія після рефакторингу)
    Чистий ванільний CSS (без Tailwind та Bootstrap).
 
@@ -45,6 +113,7 @@
 
   /* ---- 1.4 Colors: Borders ---- */
   --color-border-subtle: #D7E0D7;
+  --color-border-control: #858E85;          /* ЛР12: межа полів введення, контраст ≥ 3:1 (WCAG 1.4.11) */
   --color-border-focus: var(--color-primary);
   --color-border-inverse: #2A302B;
 
@@ -513,7 +582,7 @@ h1, h2, h3, h4, h5, h6 {
   width: 100%;
   padding: var(--spacing-xs) var(--spacing-sm);
   background-color: var(--color-surface-card);
-  border: var(--border-subtle);
+  border: 1px solid var(--color-border-control);
   border-radius: var(--radius-md);
   color: var(--color-text-primary);
   transition: border-color var(--transition-fast);
@@ -526,6 +595,13 @@ h1, h2, h3, h4, h5, h6 {
 .input[readonly] {
   cursor: default;
   user-select: none;
+  border-color: var(--color-border-subtle); /* поле лише для читання — не елемент керування */
+}
+
+/* ЛР12: placeholder з контрастом 5,9:1 замість сірого Tailwind за замовчуванням (2,5:1) */
+.input::placeholder {
+  color: var(--color-text-secondary);
+  opacity: 1;
 }
 
 .input[readonly]:focus {
@@ -1228,7 +1304,7 @@ main section[id] {
 /* ---- 9.3 Bike cards (збільшені) ---- */
 .bike-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); /* ЛР12: без горизонтальної прокрутки на 320 px */
   gap: var(--spacing-xl);
   margin-top: var(--spacing-2xl);
   padding-top: var(--spacing-sm);       /* місце під ribbon, що виступає вгору */
@@ -1529,7 +1605,7 @@ main section[id] {
 
 @media (max-width: 480px) {
   .bike-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr); /* ЛР12: колонка не розширюється за вміст на 320 px */
   }
 
   .bike-card {
@@ -1785,5 +1861,126 @@ main section[id] {
 /* Глобальний :focus-visible не дублює Tailwind-кільце на картках віджета */
 #calculator input[type="radio"]:focus-visible {
   outline: none;
+}
+
+
+/* ==========================================================================
+   ЛР12. ПРОДУКТИВНІСТЬ ТА ДОСТУПНІСТЬ
+   ========================================================================== */
+
+/* Ціль переходу «Перейти до основного вмісту»: без рамки, бо це не елемент керування */
+main:focus {
+  outline: none;
+}
+
+/* Фасад міні-мапи: займає місце майбутньої мапи, щоб не було зсуву макета */
+.map-facade {
+  position: absolute;
+  inset: 0;
+  height: calc(100% - var(--caption-h, 0px));
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-xs);
+  color: var(--color-text-primary);
+  font-weight: var(--font-weight-semibold);
+  background-color: var(--color-surface-alt);
+  background-image:
+    linear-gradient(var(--color-border-subtle) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-border-subtle) 1px, transparent 1px);
+  background-size: 28px 28px;
+  border: 0;
+  cursor: pointer;
+  transition: background-color var(--transition-fast);
+}
+
+.map-facade:hover {
+  background-color: var(--color-bg-base);
+}
+
+.map-facade:focus-visible {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: -4px;
+}
+
+.map-facade__icon {
+  width: 2rem;
+  height: 2rem;
+  padding: 0.35rem;
+  color: var(--color-primary);
+  background-color: var(--color-accent);
+  border-radius: var(--radius-full);
+}
+
+/* Точки пагінації слайдера: вигляд 10 px, область натискання 48×48 px (WCAG 2.5.8) */
+.reviews-swiper .swiper-pagination-bullet {
+  position: relative;
+  width: 10px;
+  height: 10px;
+  margin: 0 19px !important;
+}
+
+.reviews-swiper .swiper-pagination-bullet::after {
+  content: "";
+  position: absolute;
+  inset: -19px;
+}
+
+.reviews-swiper .swiper-pagination-bullet:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+/* ЛР12: найвужчі екрани (320–359 px) — таблиця характеристик картки не злипається */
+@media (max-width: 359px) {
+  .bike-card__specs > div {
+    padding-inline: var(--spacing-3xs);
+  }
+
+  .bike-card__specs dt {
+    font-size: 0.7rem;
+  }
+
+  .bike-card__specs dd {
+    font-size: 0.8rem;
+  }
+}
+
+/* ЛР12: Swiper завантажується відкладено — до ініціалізації відгуки вже стоять у ряд
+   тієї ж ширини, що й у слайдері, тож після завантаження висота секції не змінюється */
+.reviews-swiper:not(.swiper-initialized) {
+  overflow: hidden;
+}
+
+/* Місце під рядок точок пагінації (з'являється після ініціалізації Swiper) */
+.reviews-swiper .swiper-pagination {
+  min-height: 24px;
+}
+
+.reviews-swiper:not(.swiper-initialized) .swiper-wrapper {
+  display: flex;
+  gap: 24px;
+}
+
+.reviews-swiper:not(.swiper-initialized) .swiper-slide {
+  flex: 0 0 100%;
+}
+
+@media (min-width: 640px) {
+  .reviews-swiper:not(.swiper-initialized) .swiper-slide {
+    flex-basis: calc((100% - 24px) / 2);
+  }
+}
+
+@media (min-width: 1024px) {
+  .reviews-swiper:not(.swiper-initialized) .swiper-wrapper {
+    gap: 32px;
+  }
+
+  .reviews-swiper:not(.swiper-initialized) .swiper-slide {
+    flex-basis: calc((100% - 64px) / 3);
+  }
 }
 
