@@ -16,6 +16,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const form = $('rental-calculator');
   if (!form) return; // віджета немає на сторінці — нічого не робимо
+  // ЛР12: захист від повторної ініціалізації (якщо файл підключено двічі, обробники не подвоюються)
+  if (form.dataset.ready === 'true') return;
+  form.dataset.ready = 'true';
 
   /* ---------- 1. Елементи DOM ---------- */
   const el = {
@@ -281,6 +284,8 @@ document.addEventListener('DOMContentLoaded', () => {
     // Тривалість і пресети
     if (el.durationValue) el.durationValue.textContent = String(hours);
     if (el.durationUnit) el.durationUnit.textContent = pluralHours(hours);
+    // Скрінрідер оголошує «2 години», а не просто «2»
+    el.durationRange?.setAttribute('aria-valuetext', `${hours} ${pluralHours(hours)}`);
     el.presets.forEach((btn) => {
       btn.setAttribute('aria-pressed', String(Number(btn.dataset.hours) === hours));
     });
@@ -398,15 +403,8 @@ document.addEventListener('DOMContentLoaded', () => {
       if (['e', 'E', '+', '-', '.', ','].includes(event.key)) event.preventDefault();
     });
 
-    // Вставка з буфера: дозволяємо лише цілі числа
-    el.bikesCount.addEventListener('paste', safe((event) => {
-      const text = (event.clipboardData?.getData('text') || '').trim();
-      if (!/^\d+$/.test(text)) {
-        event.preventDefault();
-        setFieldError('count', 'Вставлено некоректне значення. Введіть ціле число від 1 до 10.');
-        renderErrors();
-      }
-    }));
+    // ЛР12: вставку з буфера НЕ блокуємо (Lighthouse: «Заборона вставки тексту»).
+    // Некоректне вставлене значення перехоплює validateCount() на подіях input / change.
   }
 
   el.bikesDecrease?.addEventListener('click', safe(() => stepCount(-1)));
