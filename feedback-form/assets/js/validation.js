@@ -34,7 +34,7 @@
     const CLASS_DEFAULT_BORDER = 'border-slate-500';
 
     // Класи тексту помилки (використовуються лише при автостворенні елемента)
-    const ERROR_TEXT_CLASSES = ['mt-1.5', 'text-sm', 'font-medium', 'text-red-700'];
+    const ERROR_TEXT_CLASSES = ['mt-1.5', 'text-sm', 'font-medium', 'text-red-700', 'dark:text-red-400'];
 
     // Правила валідації (без змін)
     const MIN_NAME_LENGTH = 2;
@@ -43,7 +43,7 @@
     const MAX_EMAIL_LENGTH = 254;
     // Домен без порожніх сегментів: відхиляє a@.b.cc та a@b..cc
     const EMAIL_REGEX = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)*\.[^\s@.]{2,}$/;
-    const PHONE_REGEX = /^\+380\d{9}$/;
+    const PHONE_REGEX = /^\+380 \(\d{2}\) \d{3}-\d{2}-\d{2}$/;
 
     /* ==========================================================
     * 2. Доступ до елементів і стан взаємодії
@@ -186,26 +186,27 @@
       return 'Перевірте адресу: вона має виглядати як name@example.com';
     }
 
-    /** Телефон: строго +380 і 9 цифр, без пробілів, дужок і дефісів. */
+    function pluralDigits(n) {
+      if (n === 1) return 'цифру';
+      if (n >= 2 && n <= 4) return 'цифри';
+      return 'цифр';
+    }
+
+    /** Телефон: строго +380 (XX) XXX-XX-XX (9 цифр після +380). */
     function getPhoneError(value) {
-      if (value.length === 0) {
-        return 'Вкажіть номер телефону у форматі +380XXXXXXXXX';
+      const digits = value.replace(/\D/g, '');
+      if (value.trim().length === 0 || digits === '380') {
+        return 'Вкажіть 9 цифр номера телефону після +380';
       }
       if (PHONE_REGEX.test(value)) return '';
 
-      // Уточнюємо причину, щоб користувач знав, що виправити
-      if (/[\s()\-]/.test(value)) {
-        return 'Приберіть пробіли, дужки та дефіси: номер має виглядати як +380501234567';
-      }
       if (!value.startsWith('+380')) {
-        return 'Номер має починатися з +380, наприклад +380501234567';
+        return 'Номер має починатися з +380, наприклад +380 (50) 123-45-67';
       }
 
-      const digitsAfterCode = value.slice(4);
-      if (/\D/.test(digitsAfterCode)) {
-        return 'Після +380 мають бути лише цифри';
-      }
-      return `Після +380 має бути рівно 9 цифр (зараз ${digitsAfterCode.length})`;
+      const entered = digits.startsWith('380') ? digits.slice(3).length : 0;
+      const missing = Math.max(1, 9 - entered);
+      return `Введіть ще ${missing} ${pluralDigits(missing)} номера (зараз ${entered} з 9)`;
     }
 
     /** Повідомлення: мінімум 10 символів (пробіли по краях не враховуються). */
@@ -308,49 +309,156 @@
     }
 
     /**
-     * Обробник вводу для поля телефону.
-     * При першому символі одразу додає +380 перед ним.
-     * Якщо перший символ — 0 (код оператора), він замінюється на +380.
-     * Якщо користувач видаляє символи і руйнує префікс +380 — відновлює його.
+     * Маска та захист префікса +380 для поля телефону:
+     * - автоматично підставляє +380 при фокусі/введенні;
+     * - не дозволяє видалити +380 (Backspace, Delete, Cut, Ctrl+A + видалення);
+     * - форматує у вигляді +380 (XX) XXX-XX-XX, підтримує вставку та розумний Backspace.
      */
-    function handlePhoneInput() {
-      const field = fields.phone;
-      let val = field.value;
+    function setupPhoneMask(input, onEdit) {
+      const PREFIX = '+380 ';
+      const PREFIX_LEN = PREFIX.length;
 
-      // Вже починається з +380 — переконуємося, що не перевищено ліміт у 13 символів
-      if (val.startsWith('+380')) {
-        if (val.length > 13) {
-          field.value = val.slice(0, 13);
+      function extractLocalDigits(raw) {
+        const str = String(raw || '');
+        let digits;
+
+        if (str.startsWith('+380')) {
+          const afterPrefix = str.slice(4);
+          digits = afterPrefix.replace(/\D/g, '');
+          if (digits.startsWith('380') && (afterPrefix.includes('+') || digits.length > 9)) {
+            digits = digits.slice(3);
+          }
+        } else if (/^\+3?8?$/.test(str)) {
+          return '';
+        } else if (str.startsWith('+38')) {
+          digits = str.slice(3).replace(/\D/g, '');
+        } else {
+          digits = str.replace(/\D/g, '');
+          if (digits.startsWith('380')) digits = digits.slice(3);
+          else if (digits.startsWith('80') && digits.length >= 11) digits = digits.slice(2);
         }
-        if (canValidateLive(field)) validatePhone();
-        return;
+
+        if (digits.startsWith('0')) digits = digits.slice(1);
+        return digits.slice(0, 9);
       }
 
-      // Порожнє поле — нічого не робимо
-      if (val.length === 0) return;
-
-      // Користувач видалив частину префікса (+, +3, +38) →
-      // відновлюємо +380 і ставимо курсор одразу після нього
-      if (val.startsWith('+')) {
-        field.value = '+380';
-        field.setSelectionRange(4, 4);
-        if (canValidateLive(field)) validatePhone();
-        return;
+      function formatDigits(d) {
+        if (!d.length) return PREFIX;
+        if (d.length <= 2) return `${PREFIX}(${d}`;
+        if (d.length <= 5) return `${PREFIX}(${d.slice(0, 2)}) ${d.slice(2)}`;
+        if (d.length <= 7) return `${PREFIX}(${d.slice(0, 2)}) ${d.slice(2, 5)}-${d.slice(5)}`;
+        return `${PREFIX}(${d.slice(0, 2)}) ${d.slice(2, 5)}-${d.slice(5, 7)}-${d.slice(7, 9)}`;
       }
 
-      // Прибираємо trunk-префікс 0, якщо є (не дублюємо його в номері)
-      if (val.startsWith('0')) val = val.slice(1);
+      function caretIndexForDigitCount(formatted, count) {
+        if (count <= 0) return PREFIX_LEN;
+        let seen = 0;
+        for (let i = PREFIX_LEN; i < formatted.length; i++) {
+          if (/\d/.test(formatted[i])) {
+            seen++;
+            if (seen === count) return i + 1;
+          }
+        }
+        return formatted.length;
+      }
 
-      // Прибираємо 380 без + якщо так ввели
-      if (val.startsWith('380')) val = val.slice(3);
+      function applyFormat(targetDigitCount = null, notify = true) {
+        const raw = input.value;
+        const sel = input.selectionStart ?? raw.length;
+        const atEnd = sel === raw.length;
 
-      field.value = ('+380' + val).slice(0, 13);
+        let digitsBefore = 0;
+        if (targetDigitCount !== null) {
+          digitsBefore = targetDigitCount;
+        } else if (!atEnd && raw.startsWith('+380')) {
+          digitsBefore = raw.slice(4, Math.max(4, sel)).replace(/\D/g, '').length;
+        }
 
-      // Переміщуємо курсор у кінець
-      const len = field.value.length;
-      field.setSelectionRange(len, len);
+        const digits = extractLocalDigits(raw);
+        const formatted = formatDigits(digits);
+        input.value = formatted;
 
-      if (canValidateLive(field)) validatePhone();
+        const nextPos = (targetDigitCount === null && atEnd)
+          ? formatted.length
+          : caretIndexForDigitCount(formatted, Math.min(digitsBefore, digits.length));
+
+        input.setSelectionRange(nextPos, nextPos);
+        if (notify && onEdit) onEdit();
+      }
+
+      function keepCaretAfterPrefix() {
+        const start = input.selectionStart ?? 0;
+        const end = input.selectionEnd ?? 0;
+        if (start === end && start < PREFIX_LEN) {
+          input.setSelectionRange(PREFIX_LEN, PREFIX_LEN);
+        }
+      }
+
+      input.addEventListener('focus', () => {
+        if (!input.value.startsWith('+380')) {
+          applyFormat(0, false);
+        }
+        requestAnimationFrame(keepCaretAfterPrefix);
+      });
+
+      input.addEventListener('mouseup', () => requestAnimationFrame(keepCaretAfterPrefix));
+
+      input.addEventListener('keydown', (e) => {
+        const start = input.selectionStart ?? 0;
+        const end = input.selectionEnd ?? 0;
+
+        if (e.key === 'Home' && !e.shiftKey) {
+          e.preventDefault();
+          input.setSelectionRange(PREFIX_LEN, PREFIX_LEN);
+          return;
+        }
+
+        if (e.key === 'ArrowLeft' && !e.shiftKey && start === end && start <= PREFIX_LEN) {
+          e.preventDefault();
+          return;
+        }
+
+        if (e.key === 'Backspace') {
+          if (start === end) {
+            if (start <= PREFIX_LEN) {
+              e.preventDefault();
+              input.setSelectionRange(PREFIX_LEN, PREFIX_LEN);
+              return;
+            }
+            // Якщо перед курсором розділювач маски — видаляємо цифру перед ним
+            if (/\D/.test(input.value[start - 1])) {
+              e.preventDefault();
+              const val = input.value;
+              const digitsLeft = val.slice(PREFIX_LEN, start).replace(/\D/g, '');
+              const digitsRight = val.slice(start).replace(/\D/g, '');
+              if (digitsLeft.length > 0) {
+                input.value = PREFIX + digitsLeft.slice(0, -1) + digitsRight;
+                applyFormat(digitsLeft.length - 1);
+              } else {
+                input.setSelectionRange(PREFIX_LEN, PREFIX_LEN);
+              }
+            }
+          } else if (start < PREFIX_LEN) {
+            e.preventDefault();
+            const digitsAfterSel = input.value.slice(Math.max(end, PREFIX_LEN)).replace(/\D/g, '');
+            input.value = PREFIX + digitsAfterSel;
+            applyFormat(0);
+          }
+        } else if (e.key === 'Delete') {
+          if (start === end && start < PREFIX_LEN) {
+            e.preventDefault();
+            input.setSelectionRange(PREFIX_LEN, PREFIX_LEN);
+          } else if (start !== end && start < PREFIX_LEN) {
+            e.preventDefault();
+            const digitsAfterSel = input.value.slice(Math.max(end, PREFIX_LEN)).replace(/\D/g, '');
+            input.value = PREFIX + digitsAfterSel;
+            applyFormat(0);
+          }
+        }
+      });
+
+      input.addEventListener('input', () => applyFormat(null, true));
+      input.addEventListener('cut', () => setTimeout(() => applyFormat(null, true), 0));
     }
 
     /** Підключає blur / input / change до кожного поля. */
@@ -361,25 +469,15 @@
           return;
         }
 
-        // Для поля phone: спочатку форматуємо, потім валідуємо —
-        // щоб після blur помилка зникала одразу, якщо номер став коректним
-        if (field === fields.phone) {
-          field.addEventListener('blur', () => {
-            if (!document.hasFocus()) return;
-            touchedFields.add(field);
-            validatePhone();
-          });
-          field.addEventListener('input', handlePhoneInput);
-        } else {
-          field.addEventListener('blur', () => handleBlur(field, validate));
+        field.addEventListener('blur', () => handleBlur(field, validate));
+        if (field !== fields.phone) {
           field.addEventListener('input', () => handleInput(field, validate));
         }
       });
 
-      // Автодоповнення телефону при вставці (paste → чекаємо, щоб браузер вставив текст)
-      fields.phone.addEventListener('paste', () => setTimeout(() => {
-        handlePhoneInput();
-      }, 0));
+      setupPhoneMask(fields.phone, () => {
+        if (canValidateLive(fields.phone)) validatePhone();
+      });
     }
 
     /**

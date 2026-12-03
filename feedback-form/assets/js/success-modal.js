@@ -37,14 +37,28 @@
     modal.showModal();
   }
 
-  /** Закриває вікно (кнопка "Закрити"). */
+  /** Закриває вікно (кнопка "Закрити" або клік поза вікном). */
   function closeModal() {
     if (modal.open) modal.close();
   }
 
+  /** Закриває модальне вікно при кліку на затемнений фон (backdrop) поза карткою. */
+  function handleBackdropClick(event) {
+    if (event.target !== modal) return;
+
+    const rect = modal.getBoundingClientRect();
+    const clickedOutside =
+      event.clientX < rect.left ||
+      event.clientX > rect.right ||
+      event.clientY < rect.top ||
+      event.clientY > rect.bottom;
+
+    if (clickedOutside) closeModal();
+  }
+
   /**
    * Подія "close" спрацьовує за будь-якого способу закриття:
-   * кнопка, клавіша Escape, програмний виклик.
+   * кнопка, клік по фону, клавіша Escape, програмний виклик.
    * Тут повертаємо сторінку в початковий стан.
    */
   function handleClose() {
@@ -59,6 +73,7 @@
 
   form.addEventListener('feedback:valid', openModal);
   closeButton.addEventListener('click', closeModal);
+  modal.addEventListener('click', handleBackdropClick);
   modal.addEventListener('close', handleClose);
 })();
 window.addEventListener('load', () => {

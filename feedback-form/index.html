@@ -6,22 +6,72 @@
   <title>Зворотний зв'язок | BikeDash</title>
   <meta name="description" content="Форма зворотного зв'язку BikeDash: залиште повідомлення, і ми відповімо найближчим часом.">
 
-  <!-- Tailwind через CDN: підходить для прототипу. Для production збирайте CSS через Tailwind CLI -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="assets/css/style.css">
+  <!-- SEO: канонічна адреса, Open Graph і картка для X/Twitter -->
+  <link rel="canonical" href="https://bikedash.vercel.app/feedback-form/">
+  <meta property="og:title" content="Зворотний зв'язок | BikeDash">
+  <meta property="og:description" content="Питання щодо оренди, групова заявка чи корпоративний прокат — напишіть нам, і ми відповімо найближчим часом.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="uk_UA">
+  <meta property="og:url" content="https://bikedash.vercel.app/feedback-form/">
+  <meta property="og:site_name" content="BikeDash">
+  <meta property="og:image" content="https://bikedash.vercel.app/assets/images/og-bikedash.jpg">
+  <meta property="og:image:secure_url" content="https://bikedash.vercel.app/assets/images/og-bikedash.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="BikeDash — прокат велосипедів у Львові">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Зворотний зв'язок | BikeDash">
+  <meta name="twitter:description" content="Питання щодо оренди, групова заявка чи корпоративний прокат — напишіть нам.">
+  <meta name="twitter:image" content="https://bikedash.vercel.app/assets/images/og-bikedash.jpg">
+  <meta name="twitter:image:alt" content="BikeDash — прокат велосипедів у Львові">
+
+  <!-- Веб-аналітика: Vercel Web Analytics, лише на розгорнутому сайті (js/analytics.js, як на головній) -->
+  <script src="../js/analytics.min.js" defer></script>
+
+  <!-- Тема (світла/темна): той самий js/theme.js, що й на головній, вбудований під час збірки
+       (scripts/inline-theme.mjs) — виконується до першого малювання, без «спалаху» і без окремого запиту -->
+  <meta name="theme-color" content="#F3FBF3">
+  <script data-inline-theme>(function(){"use strict";const a="bikedash-theme",o=document.documentElement,t=typeof window.matchMedia=="function"?window.matchMedia("(prefers-color-scheme: dark)"):null;function s(){try{const e=window.localStorage.getItem(a);return e==="dark"||e==="light"?e:null}catch{return null}}function h(e){try{window.localStorage.setItem(a,e)}catch{}}const r=()=>t&&t.matches?"dark":"light",i=()=>s()||r();function d(e){const n=e==="dark";document.querySelectorAll("[data-theme-toggle]").forEach(u=>{u.setAttribute("aria-checked",String(n)),u.title=n?"\u0423\u0432\u0456\u043C\u043A\u043D\u0443\u0442\u0438 \u0441\u0432\u0456\u0442\u043B\u0443 \u0442\u0435\u043C\u0443":"\u0423\u0432\u0456\u043C\u043A\u043D\u0443\u0442\u0438 \u0442\u0435\u043C\u043D\u0443 \u0442\u0435\u043C\u0443"});const m=document.querySelector('meta[name="theme-color"]');m&&m.setAttribute("content",n?"#0F1210":"#F3FBF3")}function c(e){o.classList.toggle("dark",e==="dark"),o.style.colorScheme=e,d(e)}c(i());const l=()=>{s()||c(r())};t&&(typeof t.addEventListener=="function"?t.addEventListener("change",l):typeof t.addListener=="function"&&t.addListener(l)),window.addEventListener("storage",e=>{e.key===a&&c(i())}),document.addEventListener("DOMContentLoaded",()=>{d(i()),document.querySelectorAll("[data-theme-toggle]").forEach(e=>{e.addEventListener("click",()=>{const n=o.classList.contains("dark")?"light":"dark";o.classList.add("theme-switching"),c(n),h(n),window.setTimeout(()=>o.classList.remove("theme-switching"),300)})})})})();</script>
+
+  <link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml">
+  <!-- Стилі: зібраний Tailwind (замість cdn.tailwindcss.com; tailwind.feedback.config.js, darkMode: 'class')
+       + власні стилі форми — один мініфікований файл (scripts/build-css.mjs) -->
+  <link rel="stylesheet" href="assets/css/site.min.css">
 </head>
 
-<body class="bg-[#F3FBF3] text-[#171A18] antialiased">
-<a href="../index.html">← На головну</a>
+<body class="bg-[#F3FBF3] text-[#171A18] antialiased dark:bg-[#0F1210] dark:text-[#E8EFE8]">
   <main>
     <section class="mx-auto w-full max-w-2xl px-4 py-12 sm:px-6 md:py-16" aria-labelledby="feedback-title">
+      <nav class="mb-6 flex items-center justify-between gap-4" aria-label="Навігація">
+        <a
+          href="../index.html"
+          class="group inline-flex min-h-11 items-center gap-2 rounded-full border-[1.5px] border-[#171A18] px-5 py-2.5 text-sm font-bold text-[#171A18] transition-[background-color,box-shadow,color,transform] duration-200 hover:bg-[#171A18] hover:text-[#F3FBF3] hover:shadow-[0_8px_24px_rgba(23,26,24,0.10)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#171A18] active:scale-[0.98] dark:border-[#E8EFE8] dark:text-[#E8EFE8] dark:hover:bg-[#E8EFE8] dark:hover:text-[#171A18] dark:focus-visible:outline-[#B8F23A]"
+        >
+          <svg class="h-4 w-4 transition-transform duration-200 group-hover:-translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+          </svg>
+          На головну
+        </a>
+
+        <!-- Перемикач світлої/темної теми (спільна логіка з головною: ../js/theme.js) -->
+        <button type="button" data-theme-toggle role="switch" aria-checked="false" aria-label="Темна тема"
+                class="group relative inline-flex h-8 w-[60px] shrink-0 items-center rounded-full border border-slate-300 bg-slate-200 transition-colors duration-200 hover:border-[#171A18] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#171A18] dark:border-white/15 dark:bg-white/10 dark:hover:border-[#B8F23A]/60 dark:focus-visible:outline-[#B8F23A]">
+          <svg class="pointer-events-none absolute left-[9px] h-3.5 w-3.5 text-slate-500 dark:text-white/50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+          <svg class="pointer-events-none absolute right-[9px] h-3.5 w-3.5 text-slate-500 dark:text-white/50" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          <span class="pointer-events-none absolute left-[3px] grid h-6 w-6 place-items-center rounded-full bg-[#B8F23A] text-[#171A18] shadow-md transition-transform duration-200 ease-out group-aria-checked:translate-x-[28px]" aria-hidden="true">
+            <svg class="h-3.5 w-3.5 group-aria-checked:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+            <svg class="hidden h-3.5 w-3.5 group-aria-checked:block" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          </span>
+        </button>
+      </nav>
       <h1 id="feedback-title" class="text-2xl font-bold tracking-tight md:text-3xl">Зворотний зв'язок</h1>
-      <p class="mt-2 text-slate-600">Залиште повідомлення, і ми відповімо найближчим часом.</p>
-      <p class="mt-1 text-sm text-slate-600">Усі поля обов'язкові.</p>
+      <p class="mt-2 text-slate-600 dark:text-[#A3ACA3]">Залиште повідомлення, і ми відповімо найближчим часом.</p>
+      <p class="mt-1 text-sm text-slate-600 dark:text-[#A3ACA3]">Усі поля обов'язкові.</p>
 
       <form
         id="feedbackForm"
-        class="mt-8 space-y-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8"
+        class="mt-8 space-y-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8 dark:border-[#2C332D] dark:bg-[#181C19]"
         action="#"
         method="post"
       >
@@ -41,9 +91,9 @@
               minlength="2"
               maxlength="50"
               aria-describedby="username-error"
-              class="block min-h-12 w-full rounded-xl border border-slate-500 bg-white px-4 py-3 text-base transition-[border-color,box-shadow,background-color] duration-200 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#171A18] disabled:cursor-not-allowed disabled:bg-slate-100 disabled:opacity-60"
+              class="block min-h-12 w-full rounded-xl border border-slate-500 bg-white px-4 py-3 text-base transition-[border-color,box-shadow,background-color] duration-200 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#171A18] disabled:cursor-not-allowed disabled:bg-slate-100 disabled:opacity-60 dark:bg-[#0F1210] dark:hover:bg-[#222823] dark:focus-visible:outline-[#B8F23A] dark:disabled:bg-[#222823]"
             />
-            <p id="username-error" class="mt-1.5 min-h-5 text-sm font-medium text-red-700" aria-live="polite"></p>
+            <p id="username-error" class="mt-1.5 min-h-5 text-sm font-medium text-red-700 dark:text-red-400" aria-live="polite"></p>
           </div>
 
           <div>
@@ -60,9 +110,9 @@
               required
               maxlength="254"
               aria-describedby="email-error"
-              class="block min-h-12 w-full rounded-xl border border-slate-500 bg-white px-4 py-3 text-base transition-[border-color,box-shadow,background-color] duration-200 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#171A18] disabled:cursor-not-allowed disabled:bg-slate-100 disabled:opacity-60"
+              class="block min-h-12 w-full rounded-xl border border-slate-500 bg-white px-4 py-3 text-base transition-[border-color,box-shadow,background-color] duration-200 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#171A18] disabled:cursor-not-allowed disabled:bg-slate-100 disabled:opacity-60 dark:bg-[#0F1210] dark:hover:bg-[#222823] dark:focus-visible:outline-[#B8F23A] dark:disabled:bg-[#222823]"
             />
-            <p id="email-error" class="mt-1.5 min-h-5 text-sm font-medium text-red-700" aria-live="polite"></p>
+            <p id="email-error" class="mt-1.5 min-h-5 text-sm font-medium text-red-700 dark:text-red-400" aria-live="polite"></p>
           </div>
 
         </div>
@@ -76,14 +126,15 @@
             name="phone"
             inputmode="tel"
             autocomplete="tel"
+            placeholder="+380 (__) ___-__-__"
             required
-            maxlength="13"
-            pattern="\+380[0-9]{9}"
+            maxlength="19"
+            pattern="\+380 \(\d{2}\) \d{3}-\d{2}-\d{2}"
             aria-describedby="phone-hint phone-error"
-            class="block min-h-12 w-full rounded-xl border border-slate-500 bg-white px-4 py-3 text-base transition-[border-color,box-shadow,background-color] duration-200 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#171A18] disabled:cursor-not-allowed disabled:bg-slate-100 disabled:opacity-60"
+            class="block min-h-12 w-full rounded-xl border border-slate-500 bg-white px-4 py-3 text-base tabular-nums transition-[border-color,box-shadow,background-color] duration-200 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#171A18] disabled:cursor-not-allowed disabled:bg-slate-100 disabled:opacity-60 dark:bg-[#0F1210] dark:hover:bg-[#222823] dark:focus-visible:outline-[#B8F23A] dark:disabled:bg-[#222823]"
           />
-          <p id="phone-hint" class="mt-1.5 text-sm text-slate-600">Формат: +380501234567, без пробілів і дужок</p>
-          <p id="phone-error" class="min-h-5 text-sm font-medium text-red-700" aria-live="polite"></p>
+          <p id="phone-hint" class="mt-1.5 text-sm text-slate-600 dark:text-[#A3ACA3]">Формат: +380 (50) 123-45-67</p>
+          <p id="phone-error" class="min-h-5 text-sm font-medium text-red-700 dark:text-red-400" aria-live="polite"></p>
         </div>
 
         <!-- Повідомлення -->
@@ -97,12 +148,12 @@
             minlength="10"
             maxlength="1000"
             aria-describedby="message-error"
-            class="block min-h-[120px] w-full resize-none rounded-xl border border-slate-500 bg-white px-4 py-3 text-base leading-relaxed transition-[border-color,box-shadow,background-color] duration-200 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#171A18] disabled:cursor-not-allowed disabled:bg-slate-100 disabled:opacity-60"
+            class="block min-h-[120px] w-full resize-none rounded-xl border border-slate-500 bg-white px-4 py-3 text-base leading-relaxed transition-[border-color,box-shadow,background-color] duration-200 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#171A18] disabled:cursor-not-allowed disabled:bg-slate-100 disabled:opacity-60 dark:bg-[#0F1210] dark:hover:bg-[#222823] dark:focus-visible:outline-[#B8F23A] dark:disabled:bg-[#222823]"
           ></textarea>
           <div class="mt-1.5 flex items-start justify-between gap-4">
-            <p id="message-error" class="min-h-5 text-sm font-medium text-red-700" aria-live="polite"></p>
+            <p id="message-error" class="min-h-5 text-sm font-medium text-red-700 dark:text-red-400" aria-live="polite"></p>
             <!-- Візуальний лічильник: aria-hidden, щоб скрінрідер не читав застарілі числа -->
-            <p id="message-counter" class="shrink-0 text-sm text-slate-600" aria-hidden="true">0 / 1000</p>
+            <p id="message-counter" class="shrink-0 text-sm text-slate-600 dark:text-[#A3ACA3]" aria-hidden="true">0 / 1000</p>
           </div>
         </div>
 
@@ -116,22 +167,22 @@
               value="yes"
               required
               aria-describedby="agreement-error"
-              class="mt-1 h-6 w-6 shrink-0 cursor-pointer rounded-md border-slate-500 accent-[#171A18] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#171A18]"
+              class="mt-1 h-6 w-6 shrink-0 cursor-pointer rounded-md border-slate-500 accent-[#171A18] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#171A18] dark:accent-[#B8F23A] dark:focus-visible:outline-[#B8F23A]"
             />
-            <label for="agreement" class="min-h-11 flex-1 cursor-pointer py-1.5 text-sm leading-relaxed text-slate-700">
+            <label for="agreement" class="min-h-11 flex-1 cursor-pointer py-1.5 text-sm leading-relaxed text-slate-700 dark:text-[#C9D1C9]">
               Погоджуюсь з
-              <a href="/privacy" target="_blank" rel="noopener noreferrer" class="font-medium text-[#171A18] underline decoration-[#B8F23A] decoration-2 underline-offset-4 transition-colors hover:bg-[#B8F23A]/30 focus-visible:rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#171A18]">політикою конфіденційності<span class="sr-only"> (відкриється в новій вкладці)</span></a>
+              <a href="/privacy" target="_blank" rel="noopener noreferrer" class="font-medium text-[#171A18] underline decoration-[#B8F23A] decoration-2 underline-offset-4 transition-colors hover:bg-[#B8F23A]/30 focus-visible:rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#171A18] dark:text-[#E8EFE8] dark:focus-visible:outline-[#B8F23A]">політикою конфіденційності<span class="sr-only"> (відкриється в новій вкладці)</span></a>
               та обробкою персональних даних
             </label>
           </div>
-          <p id="agreement-error" class="mt-1 min-h-5 text-sm font-medium text-red-700" aria-live="polite"></p>
+          <p id="agreement-error" class="mt-1 min-h-5 text-sm font-medium text-red-700 dark:text-red-400" aria-live="polite"></p>
         </div>
 
         <!-- Кнопка -->
         <button
           type="submit"
           id="feedback-submit"
-          class="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-[#B8F23A] px-8 py-3 text-base font-bold text-[#171A18] transition-[background-color,box-shadow,transform] duration-200 hover:bg-[#A5DC2F] hover:shadow-[0_4px_18px_rgba(184,242,58,0.4)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#171A18] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 md:w-auto md:min-w-48"
+          class="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-[#B8F23A] px-8 py-3 text-base font-bold text-[#171A18] transition-[background-color,box-shadow,transform] duration-200 hover:bg-[#A5DC2F] hover:shadow-[0_4px_18px_rgba(184,242,58,0.4)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#171A18] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 md:w-auto md:min-w-48 dark:focus-visible:outline-[#B8F23A]"
         >
           Надіслати
         </button>
@@ -143,20 +194,20 @@
   <!-- Модальне вікно успіху (нативний <dialog>, керується assets/js/success-modal.js) -->
   <dialog
     id="successModal"
-    class="fixed inset-0 m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-slate-200 bg-white p-0 text-[#171A18] shadow-xl backdrop:bg-[#171A18]/60 backdrop:backdrop-blur-sm"
+    class="fixed inset-0 m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-slate-200 bg-white p-0 text-[#171A18] shadow-xl backdrop:bg-[#171A18]/60 backdrop:backdrop-blur-sm dark:border-[#2C332D] dark:bg-[#181C19] dark:text-[#E8EFE8]"
     aria-labelledby="successModalTitle"
     aria-describedby="successModalText"
   >
     <div class="p-6 text-center sm:p-8">
 
-      <div class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-green-100 text-green-700" aria-hidden="true">
+      <div class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300" aria-hidden="true">
         <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
         </svg>
       </div>
 
       <h2 id="successModalTitle" class="text-xl font-bold tracking-tight">Повідомлення прийнято</h2>
-      <p id="successModalText" class="mt-2 text-base leading-relaxed text-slate-600">
+      <p id="successModalText" class="mt-2 text-base leading-relaxed text-slate-600 dark:text-[#A3ACA3]">
         Дякуємо! Ми відповімо найближчим часом.
       </p>
 
@@ -164,7 +215,7 @@
         type="button"
         id="successModalClose"
         autofocus
-        class="mt-6 inline-flex min-h-12 w-full items-center justify-center rounded-full bg-[#B8F23A] px-8 py-3 text-base font-bold text-[#171A18] transition-[background-color,box-shadow,transform] duration-200 hover:bg-[#A5DC2F] hover:shadow-[0_4px_18px_rgba(184,242,58,0.4)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#171A18] active:scale-[0.98]"
+        class="mt-6 inline-flex min-h-12 w-full items-center justify-center rounded-full bg-[#B8F23A] px-8 py-3 text-base font-bold text-[#171A18] transition-[background-color,box-shadow,transform] duration-200 hover:bg-[#A5DC2F] hover:shadow-[0_4px_18px_rgba(184,242,58,0.4)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#171A18] active:scale-[0.98] dark:focus-visible:outline-[#B8F23A]"
       >
         Закрити
       </button>

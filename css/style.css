@@ -1581,14 +1581,12 @@ main section[id] {
   transform: translateX(4px);
 }
 
-/* Обрана картка: темна кнопка з лаймовим текстом */
-.bike-card.is-selected .bike-card__btn {
+/* Кнопка «Забронювати»: у спокої — лаймова на всіх картках (навіть на обраній),
+   темна з лаймовим текстом — лише під курсором або фокусом з клавіатури */
+.bike-card .bike-card__btn:hover,
+.bike-card .bike-card__btn:focus-visible {
   background-color: var(--color-primary);
   color: var(--color-accent);
-}
-
-.bike-card.is-selected .bike-card__btn:hover {
-  background-color: var(--color-primary-hover);
   box-shadow: var(--shadow-md);
 }
 
@@ -1739,6 +1737,65 @@ main section[id] {
   height: 100%;
   border: 0;
   display: block;
+}
+
+/* Фасад відео: обкладинка YouTube + кнопка відтворення; iframe з'являється після кліку (js/main.js) */
+.video-facade {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background-color: #000;
+  cursor: pointer;
+}
+
+.video-facade picture,
+.video-facade__poster {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover; /* обкладинка 4:3 має вшиті чорні смуги — cover обрізає їх до 16:9 */
+}
+
+.video-facade__poster {
+  transform: scale(1.04); /* прибирає субпіксельний залишок смуг по краях */
+}
+
+.video-facade__play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 4.5rem;
+  height: 3.25rem;
+  color: #171A18; /* фіксовано: у темній темі --color-primary світлий, а кнопка лаймова в обох темах */
+  background-color: var(--color-accent, #B8F23A);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+  transform: translate(-50%, -50%);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.video-facade__play svg {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+.video-facade:hover .video-facade__play {
+  transform: translate(-50%, -50%) scale(1.08);
+  box-shadow: 0 8px 26px rgba(184, 242, 58, 0.45);
+}
+
+.video-facade:focus-visible {
+  outline: 3px solid var(--color-accent, #B8F23A);
+  outline-offset: -3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .video-facade__play { transition: none; }
 }
 
 @media (max-width: 480px) {
@@ -1984,3 +2041,466 @@ main:focus {
   }
 }
 
+/* ---- 2-крокове модальне вікно бронювання (<dialog>) ---- */
+.booking-dialog {
+  width: min(100% - 2rem, 32rem);
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  padding: 0;
+  border: var(--border-subtle);
+  border-radius: var(--radius-xl);
+  background-color: var(--color-surface-card);
+  color: var(--color-text-primary);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+}
+
+.booking-dialog::backdrop {
+  background-color: rgba(23, 26, 24, 0.6);
+  backdrop-filter: blur(4px);
+}
+
+.booking-dialog__inner {
+  padding: var(--spacing-lg);
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+}
+
+.booking-dialog__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-sm);
+  margin-bottom: var(--spacing-md);
+}
+
+.booking-dialog__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border: var(--border-subtle);
+  border-radius: var(--radius-full);
+  background-color: var(--color-surface-card);
+  color: var(--color-text-primary);
+  transition: background-color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.booking-dialog__close:hover {
+  background-color: var(--color-surface-alt);
+  border-color: var(--color-primary);
+}
+
+.booking-dialog__close:focus-visible {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 2px;
+}
+
+.booking-dialog__form {
+  display: flex;
+  flex-direction: column;
+}
+
+.booking-dialog .line-total {
+  border-color: var(--color-border-subtle);
+}
+
+.booking-dialog__form .btn {
+  margin-top: var(--spacing-sm);
+}
+
+.booking-dialog__error {
+  margin-top: var(--spacing-3xs);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-status-danger);
+}
+
+.booking-dialog__confirm {
+  display: flex;
+  flex-direction: column;
+  text-align: center;
+}
+
+.booking-dialog [hidden] {
+  display: none !important;
+}
+
+.booking-dialog__badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  margin: 0 auto var(--spacing-sm);
+  border-radius: var(--radius-full);
+  background-color: #DCFCE7;
+  color: var(--color-status-success);
+}
+
+.booking-dialog__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-xs);
+  margin-top: var(--spacing-md);
+}
+
+.booking-dialog__actions .btn {
+  flex: 1 1 160px;
+}
+
+/* ---- Список станцій прокату ---- */
+.station-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--spacing-xs);
+  margin: var(--spacing-sm) 0;
+}
+
+.station-pill {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: var(--spacing-xs) var(--spacing-sm);
+  border: var(--border-inverse);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface-inverse-card);
+  color: var(--color-text-inverse);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--transition-fast), background-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.station-pill:hover {
+  border-color: var(--color-accent);
+}
+
+.station-pill.is-active {
+  border-color: var(--color-accent);
+  background-color: rgba(184, 242, 58, 0.14);
+}
+
+.station-pill:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.station-pill__title {
+  font-weight: var(--font-weight-bold);
+  font-size: var(--font-size-base);
+  color: var(--color-text-inverse-strong);
+}
+
+.station-pill.is-active .station-pill__title {
+  color: var(--color-accent);
+}
+
+.station-pill__meta {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-inverse-muted);
+}
+
+.station-empty {
+  margin-bottom: var(--spacing-sm);
+  color: var(--color-text-inverse-muted);
+}
+
+
+
+
+/* ==========================================================================
+   Калькулятор: повзунок тривалості з фіксованим розміром повзунка,
+   щоб підписи шкали (1, 3, 6, 9, 12 год) стояли точно під його положеннями.
+   Центр повзунка = thumb/2 + p × (100% − thumb), де p = (значення − min) / (max − min)
+   ========================================================================== */
+.calc-range {
+  --thumb: 20px;
+  --fill: var(--color-primary);
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 8px;
+  margin: 8px 0;
+  border-radius: 9999px;
+  background: linear-gradient(
+    to right,
+    var(--fill) 0,
+    var(--fill) calc(var(--thumb) / 2 + var(--p, 0) * (100% - var(--thumb))),
+    var(--color-border-subtle) calc(var(--thumb) / 2 + var(--p, 0) * (100% - var(--thumb))),
+    var(--color-border-subtle) 100%
+  );
+  cursor: pointer;
+}
+
+.calc-range[aria-invalid="true"] {
+  --fill: var(--color-status-danger);
+}
+
+.calc-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: var(--thumb);
+  height: var(--thumb);
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: var(--fill);
+  box-shadow: 0 0 0 1px var(--fill), 0 1px 3px rgba(0, 0, 0, 0.25);
+  cursor: grab;
+}
+
+.calc-range::-moz-range-thumb {
+  width: var(--thumb);
+  height: var(--thumb);
+  box-sizing: border-box;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: var(--fill);
+  box-shadow: 0 0 0 1px var(--fill), 0 1px 3px rgba(0, 0, 0, 0.25);
+  cursor: grab;
+}
+
+.calc-range::-moz-range-track {
+  background: transparent;
+}
+
+.calc-range:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 6px;
+}
+
+.calc-range-scale {
+  --thumb: 20px;
+  position: relative;
+  height: 1.25rem;
+  margin-top: 4px;
+}
+
+.calc-range-scale > span {
+  position: absolute;
+  top: 0;
+  left: calc(var(--thumb) / 2 + var(--p, 0) * (100% - var(--thumb)));
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+/* Крайні підписи не виходять за межі картки */
+.calc-range-scale > span:first-child { transform: translateX(calc(var(--thumb) / -2)); }
+.calc-range-scale > span:last-child  { transform: translateX(calc(-100% + var(--thumb) / 2)); }
+
+/* Модальне вікно бронювання: параметри з калькулятора лише для перегляду (не поля введення) */
+.booking-summary {
+  margin: 0 0 var(--spacing-sm);
+  padding: var(--spacing-3xs) var(--spacing-sm);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface-alt);
+}
+
+.booking-summary__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-xs) 0;
+}
+
+.booking-summary__row + .booking-summary__row {
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+.booking-summary__label {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.booking-summary__value {
+  margin: 0;
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+  text-align: right;
+}
+
+/* ==========================================================================
+   15. ТЕМНА ТЕМА (Dark Mode)
+   Клас .dark на <html> ставить js/theme.js (вибір зберігається в localStorage).
+   Елементи, стилізовані утилітами Tailwind, перемикаються класами dark:… в HTML;
+   компоненти цього файлу — перевизначенням дизайн-токенів нижче.
+   ========================================================================== */
+html.dark {
+
+  /* «Primary» у світлій темі — темний графіт для тексту й рамок; у темній — світлий */
+  --color-primary: #E8EFE8;
+  --color-primary-hover: #FFFFFF;
+
+  --color-bg-base: #0F1210;
+  --color-surface-card: #181C19;
+  --color-surface-alt: #222823;
+  --color-surface-inverse: #0A0C0B;           /* «темні» секції — ще темніші за фон сторінки */
+  --color-surface-inverse-card: #161A17;
+
+  --color-text-primary: #E8EFE8;
+  --color-text-secondary: #A3ACA3;
+  --color-text-on-accent: #171A18;            /* на лаймовому фоні текст лишається темним */
+
+  --color-border-subtle: #2C332D;
+  --color-border-control: #6B746B;
+  --color-border-focus: var(--color-accent);
+  --color-border-inverse: #232924;
+
+  --color-status-success: #6EE7A0;
+  --color-status-warning: #F5B460;
+  --color-status-danger: #FF8A80;
+
+  --icon-color: var(--color-text-primary);
+
+  --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.30);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.40);
+  --shadow-lg: 0 16px 36px rgba(0, 0, 0, 0.50);
+  --shadow-card-elevated: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+/* Кнопки з фоном var(--color-primary): у темній темі фон світлий → текст темний */
+html.dark .btn-primary,
+html.dark .btn-outline:hover,
+html.dark .chip-btn.active {
+  color: #171A18;
+}
+
+/* Стрічка «Хіт швидкості» лежить на лаймі — текст лишається темним */
+html.dark .bike-card__ribbon {
+  color: #171A18;
+}
+
+/* Мобільне меню під хедером: хедер темний в обох темах, меню теж */
+html.dark .mobile-menu {
+  background-color: #171A18;
+}
+
+/* «Забронювати» на картці: при наведенні — світла кнопка з темним текстом */
+html.dark .bike-card .bike-card__btn:hover,
+html.dark .bike-card .bike-card__btn:focus-visible {
+  background-color: #E8EFE8;
+  color: #171A18;
+}
+
+/* Плашки статусу наявності: світлі пастельні фони замінюємо на напівпрозорі */
+html.dark .bike-card__status {
+  background-color: rgba(110, 231, 160, 0.12);
+}
+
+html.dark .bike-card__status--low {
+  background-color: rgba(245, 180, 96, 0.14);
+}
+
+html.dark .booking-dialog__badge {
+  background-color: rgba(110, 231, 160, 0.12);
+}
+
+html.dark .booking-dialog::backdrop {
+  background-color: rgba(0, 0, 0, 0.7);
+}
+
+/* Повзунок тривалості: лаймова заливка замість світло-сірої */
+html.dark .calc-range {
+  --fill: var(--color-accent);
+}
+
+/* WebKit і Firefox — окремими правилами: спільний селектор інвалідує все правило */
+html.dark .calc-range::-webkit-slider-thumb {
+  border-color: #181C19;
+}
+
+html.dark .calc-range::-moz-range-thumb {
+  border-color: #181C19;
+}
+
+/* Плавна зміна кольорів під час перемикання теми (вимикається для prefers-reduced-motion) */
+@media (prefers-reduced-motion: no-preference) {
+  html.theme-switching,
+  html.theme-switching *,
+  html.theme-switching *::before,
+  html.theme-switching *::after {
+    transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease !important;
+  }
+}
+
+/* Точки пагінації Swiper: за замовчуванням чорні (на темному фоні не видно) */
+html.dark .reviews-swiper {
+  --swiper-pagination-bullet-inactive-color: #E8EFE8;
+  --swiper-pagination-bullet-inactive-opacity: 0.35;
+  --swiper-theme-color: var(--color-accent);
+}
+
+/* ==========================================================================
+   16. MOCK-ДАНІ (data.json): скелетони під час завантаження та повідомлення про помилку
+   ========================================================================== */
+.skeleton-card,
+.skeleton-review {
+  position: relative;
+  overflow: hidden;
+  border: 2px solid var(--color-border-subtle);
+  border-radius: var(--radius-xl);
+  background-color: var(--color-surface-card);
+}
+
+.skeleton-card {
+  min-height: 470px;           /* приблизна висота справжньої картки — макет не «стрибає» */
+}
+
+.skeleton-review {
+  height: 100%;
+  min-height: 320px;
+  border-width: 1px;
+  border-radius: 1rem;
+}
+
+/* «Мерехтіння» — смуга світла, що пробігає по заготовці */
+.skeleton-card::after,
+.skeleton-review::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 0%, var(--color-surface-alt) 50%, transparent 100%);
+  transform: translateX(-100%);
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes skeleton-shimmer {
+  to { transform: translateX(100%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-card::after,
+  .skeleton-review::after {
+    animation: none;
+    transform: none;
+    opacity: 0.5;
+  }
+}
+
+.data-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-sm);
+  margin-top: var(--spacing-md);
+  padding: var(--spacing-md);
+  border: 1px solid var(--color-border-subtle);
+  border-left: 4px solid var(--color-status-danger);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface-card);
+}
+
+.data-error[hidden] {
+  display: none;
+}
+
+.data-error__text {
+  margin: 0;
+  flex: 1 1 260px;
+  color: var(--color-text-primary);
+}

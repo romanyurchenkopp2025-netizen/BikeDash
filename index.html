@@ -6,7 +6,15 @@
   <meta name="description" content="Шукаєте прокат велосипедів? BikeDash – це швидка оренда без дзвінків. Розрахуйте ціну онлайн, скануйте QR та їдьте. Бронюйте свій байк зараз!">
   <title>Прокат велосипедів: швидка оренда онлайн | BikeDash</title>
   
-  <link rel="icon" href="assets/icons/logo.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#F3FBF3">
+
+  <!-- Тема (світла/темна): виконується до першого малювання — без «спалаху».
+       Вбудовано зі js/theme.js під час збірки (scripts/inline-theme.mjs): без окремого блокувального запиту;
+       CSP дозволяє саме цей скрипт за sha256-хешем. Редагуйте js/theme.js, а не цей рядок. -->
+  <script data-inline-theme>(function(){"use strict";const a="bikedash-theme",o=document.documentElement,t=typeof window.matchMedia=="function"?window.matchMedia("(prefers-color-scheme: dark)"):null;function s(){try{const e=window.localStorage.getItem(a);return e==="dark"||e==="light"?e:null}catch{return null}}function h(e){try{window.localStorage.setItem(a,e)}catch{}}const r=()=>t&&t.matches?"dark":"light",i=()=>s()||r();function d(e){const n=e==="dark";document.querySelectorAll("[data-theme-toggle]").forEach(u=>{u.setAttribute("aria-checked",String(n)),u.title=n?"\u0423\u0432\u0456\u043C\u043A\u043D\u0443\u0442\u0438 \u0441\u0432\u0456\u0442\u043B\u0443 \u0442\u0435\u043C\u0443":"\u0423\u0432\u0456\u043C\u043A\u043D\u0443\u0442\u0438 \u0442\u0435\u043C\u043D\u0443 \u0442\u0435\u043C\u0443"});const m=document.querySelector('meta[name="theme-color"]');m&&m.setAttribute("content",n?"#0F1210":"#F3FBF3")}function c(e){o.classList.toggle("dark",e==="dark"),o.style.colorScheme=e,d(e)}c(i());const l=()=>{s()||c(r())};t&&(typeof t.addEventListener=="function"?t.addEventListener("change",l):typeof t.addListener=="function"&&t.addListener(l)),window.addEventListener("storage",e=>{e.key===a&&c(i())}),document.addEventListener("DOMContentLoaded",()=>{d(i()),document.querySelectorAll("[data-theme-toggle]").forEach(e=>{e.addEventListener("click",()=>{const n=o.classList.contains("dark")?"light":"dark";o.classList.add("theme-switching"),c(n),h(n),window.setTimeout(()=>o.classList.remove("theme-switching"),300)})})})})();</script>
+
+  <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/icons/logo-mark.svg" as="image" type="image/svg+xml">
 
   <!-- SEO: канонічна адреса та Open Graph (ЛР12: основна продакшн-адреса — Vercel) -->
   <link rel="canonical" href="https://bikedash.vercel.app/">
@@ -21,20 +29,64 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="BikeDash — прокат велосипедів у Львові">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:secure_url" content="https://bikedash.vercel.app/assets/images/og-bikedash.jpg">
 
-  <!-- Шрифти: локальні змінні шрифти (@font-face у css/style.css); попереднє завантаження тих, що потрібні першому екрану -->
+  <!-- Велика картка для X/Twitter (і месенджерів, що читають twitter:*) -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Прокат велосипедів: швидка оренда онлайн | BikeDash">
+  <meta name="twitter:description" content="Розрахуйте ціну онлайн, скануйте QR та їдьте — без дзвінків і застави. Прокат велосипедів у Львові 24/7.">
+  <meta name="twitter:image" content="https://bikedash.vercel.app/assets/images/og-bikedash.jpg">
+  <meta name="twitter:image:alt" content="BikeDash — прокат велосипедів у Львові">
+
+  <meta name="robots" content="index, follow, max-image-preview:large">
+
+  <!-- Структуровані дані schema.org (JSON-LD): назва, адреса, телефон, години роботи для пошукових систем.
+       Тип application/ld+json не виконується як скрипт, тому CSP script-src 'self' його не блокує. -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "LocalBusiness",
+    "name": "BikeDash",
+    "description": "Самообслуговуваний прокат велосипедів і електровелосипедів у Львові: розрахунок ціни онлайн, PIN-код для смарт-замка, без застави.",
+    "url": "https://bikedash.vercel.app/",
+    "logo": "https://bikedash.vercel.app/assets/icons/logo-mark.svg",
+    "image": "https://bikedash.vercel.app/assets/images/og-bikedash.jpg",
+    "telephone": "+380800332211",
+    "priceRange": "45–85 ₴/год",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "вул. Сербська, 2",
+      "addressLocality": "Львів",
+      "addressCountry": "UA"
+    },
+    "openingHoursSpecification": {
+      "@type": "OpeningHoursSpecification",
+      "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+      "opens": "00:00",
+      "closes": "23:59"
+    }
+  }
+  </script>
+
+  <!-- Веб-аналітика: Vercel Web Analytics (без cookie). js/analytics.js підключає /_vercel/insights/script.js
+       лише на розгорнутому сайті — локально (Live Server, localhost) немає 404 і помилок у консолі.
+       Запрацює після ввімкнення Analytics у налаштуваннях проєкту Vercel. -->
+  <script src="js/analytics.min.js" defer></script>
+
+  <!-- Шрифти: локальні змінні шрифти (@font-face у css/style.css, font-display: swap).
+       Preload лише кириличного Inter — ним набрано майже весь текст першого екрана;
+       решта підмножин вантажиться за unicode-range і не конкурує з CSS за канал. -->
   <link rel="preload" href="assets/fonts/inter-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 
-  <!-- Стилі: власні + зібраний Tailwind (ЛР12: замість cdn.tailwindcss.com; Tailwind останнім, як було з CDN) -->
-  <link rel="stylesheet" href="css/style.min.css">
-  <link rel="stylesheet" href="css/tailwind.min.css">
+  <!-- Стилі: ОДИН файл = власні стилі + зібраний Tailwind (scripts/build-css.mjs; порядок як раніше) -->
+  <link rel="stylesheet" href="css/site.min.css">
 
   <!-- ЛР11: бізнес-логіка калькулятора (Vanilla JS) -->
   <script src="js/widget.min.js" defer></script>
 </head>
 <body>
-  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-lg focus:bg-[#B8F23A] focus:px-4 focus:py-2 focus:font-bold focus:text-[#171A18] focus:outline-none focus:ring-2 focus:ring-[#171A18]">Перейти до основного вмісту</a>
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-lg focus:bg-[#B8F23A] focus:px-4 focus:py-2 focus:font-bold focus:text-[#171A18] focus:outline-none focus:ring-2 focus:ring-[#171A18] dark:focus:ring-[#B8F23A]">Перейти до основного вмісту</a>
   <div class="page">
     <!-- Семантична шапка сайту з брендингом та головним навігаційним списком -->
    <!-- Хедер: липкий wrapper тієї ж ширини, що й .container -->
@@ -43,39 +95,43 @@
 
     <!-- 1. Логотип -->
     <a href="#home" class="flex items-center gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B8F23A] rounded-lg p-0 md:p-1 transition-transform duration-200 hover:scale-[1.03] active:scale-95" aria-label="Головна BikeDash">
-      <div class="w-10 h-10 bg-[#B8F23A] rounded-[10px] flex items-center justify-center text-black">
-        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M15.5 5.5c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zM5 12c-2.8 0-5 2.2-5 5s2.2 5 5 5 5-2.2 5-5-2.2-5-5-5zm0 8.5c-1.9 0-3.5-1.6-3.5-3.5s1.6-3.5 3.5-3.5 3.5 1.6 3.5 3.5-1.6 3.5-3.5 3.5zm5.8-10l2.4-2.4.8.8c1.3 1.3 3 2.1 5.1 2.1V9c-1.5 0-2.7-.6-3.6-1.5l-1.9-1.9c-.5-.4-1-.7-1.6-.7s-1.1.2-1.4.6L8.5 8.4c-.3.4-.5.8-.5 1.3v4.3h2v-3.4l1.5-1.5-1.4 6.8c-.8.3-1.5.9-2 1.6h2.2c.4-.4.9-.8 1.4-1.1L12.5 11l.9 3.5h-2.6v2h4.1l-1.3-6.5-.5-.2.5 1.8-.8-1.1zm7.7 1.5c-2.8 0-5 2.2-5 5s2.2 5 5 5 5-2.2 5-5-2.2-5-5-5zm0 8.5c-1.9 0-3.5-1.6-3.5-3.5s1.6-3.5 3.5-3.5 3.5 1.6 3.5 3.5-1.6 3.5-3.5 3.5z"/>
-        </svg>
-      </div>
+      <img src="assets/icons/logo-mark.svg" alt="" width="83" height="40" class="h-8 w-auto md:h-10" decoding="async">
       <span class="text-2xl font-bold tracking-tight">Bike<span class="text-[#B8F23A]">Dash</span></span>
     </a>
 
     <!-- 2. Навігація (desktop) -->
     <nav class="hidden xl:flex items-center" aria-label="Головна навігація">
       <ul class="flex items-center gap-8 text-[15px]">
-        <li><a href="#stations" class="nav-link" data-spy="stations">Станції</a></li>
         <li><a href="#bikes" class="nav-link" data-spy="bikes">Велосипеди &amp; Тарифи</a></li>
-        <li><a href="#how-it-works" class="nav-link" data-spy="how-it-works">Маршрути</a></li>
+        <li><a href="#how-it-works" class="nav-link" data-spy="how-it-works">Інструкція</a></li>
+        <li><a href="#stations" class="nav-link" data-spy="stations">Станції</a></li>
         <li><a href="#help" class="nav-link" data-spy="help">Допомога</a></li>
         <li><a href="feedback-form/index.html" class="nav-link">Зв'язатися з нами</a></li>
       </ul>
     </nav>
 
+    <!-- Права частина хедера: перемикач теми (усі екрани) + дії (desktop) + гамбургер (mobile) -->
+    <div class="flex items-center gap-3 xl:gap-4">
+
+    <!-- Перемикач світлої/темної теми (логіка — js/theme.js; aria-checked=true — темна тема) -->
+    <button type="button" data-theme-toggle role="switch" aria-checked="false" aria-label="Темна тема"
+            class="group relative inline-flex h-8 w-[60px] shrink-0 items-center rounded-full border border-white/15 bg-white/10 transition-colors duration-200 hover:border-[#B8F23A]/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B8F23A] focus-visible:ring-offset-2 focus-visible:ring-offset-[#171A18] aria-checked:bg-[#B8F23A]/15">
+      <!-- Іконки на доріжці: сонце зліва, місяць справа -->
+      <svg class="pointer-events-none absolute left-[9px] size-3.5 text-white/50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      <svg class="pointer-events-none absolute right-[9px] size-3.5 text-white/50" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      <!-- Бігунок: у світлій темі — зліва з сонцем, у темній — справа з місяцем -->
+      <span class="pointer-events-none absolute left-[3px] grid size-6 place-items-center rounded-full bg-[#B8F23A] text-[#171A18] shadow-md transition-transform duration-200 ease-out group-aria-checked:translate-x-[28px]" aria-hidden="true">
+        <svg class="size-3.5 group-aria-checked:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="hidden size-3.5 group-aria-checked:block" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </span>
+    </button>
+
     <!-- 3. Дії (desktop) -->
     <div class="hidden xl:flex items-center gap-4">
-      <button type="button" id="lang-toggle" class="bg-[#1C1C1C] hover:bg-[#2A2A2A] active:scale-95 transition-all duration-200 rounded-full px-4 py-2 text-[13px] font-bold focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B8F23A] disabled:cursor-not-allowed disabled:active:scale-100" aria-label="UA / EN — англійська версія незабаром" title="Англійська версія — незабаром" disabled>
-        <span data-lang="ua" class="text-[#B8F23A]">UA</span> <span data-lang="en" class="text-[#A3ACA3] font-medium">/ EN</span>
-      </button>
 
-      <button type="button" id="profile-btn" class="bg-[#1C1C1C] hover:bg-[#2A2A2A] hover:text-[#B8F23A] active:scale-95 transition-all duration-200 w-10 h-10 rounded-full flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B8F23A]" aria-label="Профіль користувача">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-        </svg>
-      </button>
 
       <a href="#calculator" data-scroll-flash="calculator" class="group bg-[#B8F23A] hover:bg-[#a5db32] hover:shadow-[0_4px_18px_rgba(184,242,58,0.4)] active:scale-95 text-[#171A18] text-[15px] font-bold px-6 py-2.5 rounded-full flex items-center gap-2 transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#171A18]">
-        Забронювати!
+        Забронювати
         <svg class="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
         </svg>
@@ -89,15 +145,16 @@
         <path id="menu-icon-close" class="hidden" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 6l12 12M18 6L6 18" />
       </svg>
     </button>
+    </div>
   </header>
 
   <!-- Мобільне меню -->
   <div class="mobile-menu xl:hidden" id="mobile-menu" hidden>
     <nav aria-label="Мобільна навігація">
       <ul>
-        <li><a href="#stations" class="nav-link" data-spy="stations">Станції</a></li>
         <li><a href="#bikes" class="nav-link" data-spy="bikes">Велосипеди &amp; Тарифи</a></li>
-        <li><a href="#how-it-works" class="nav-link" data-spy="how-it-works">Маршрути</a></li>
+        <li><a href="#how-it-works" class="nav-link" data-spy="how-it-works">Інструкція</a></li>
+        <li><a href="#stations" class="nav-link" data-spy="stations">Станції</a></li>
         <li><a href="#help" class="nav-link" data-spy="help">Допомога</a></li>
         <li><a href="feedback-form/index.html" class="nav-link">Зв'язатися з нами</a></li>
       </ul>
@@ -120,14 +177,13 @@
             
             <!-- Семантичний невпорядкований список ключових переваг -->
             <ul class="facts">
-              <li class="fact"><strong class="fact-num">0 ₴</strong><span>Без застави</span></li>
               <li class="fact"><strong class="fact-num">90 с</strong><span>До початку поїздки</span></li>
               <li class="fact"><strong class="fact-num">24/7</strong><span>Автономні хаби</span></li>
             </ul>
             
             <div class="row">
-              <a class="btn btn-accent btn-hero transition-[background-color,box-shadow,color] duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#171A18] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F3FBF3] hover:bg-[#A5DC2F] hover:shadow-[0_4px_18px_rgba(184,242,58,0.4)]" href="#calculator">Розрахувати вартість</a>
-              <a class="btn btn-outline btn-hero-secondary transition-[background-color,box-shadow,color] duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#171A18] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F3FBF3] hover:bg-[#171A18] hover:text-[#F3FBF3] hover:shadow-[0_8px_24px_rgba(23,26,24,0.10)]" href="#stations">Переглянути станції на мапі</a>
+              <a class="btn btn-accent btn-hero transition-[background-color,box-shadow,color] duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#171A18] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F3FBF3] hover:bg-[#A5DC2F] hover:shadow-[0_4px_18px_rgba(184,242,58,0.4)] dark:focus-visible:ring-[#B8F23A] dark:focus-visible:ring-offset-[#0F1210]" href="#calculator">Розрахувати вартість</a>
+              <a class="btn btn-outline btn-hero-secondary transition-[background-color,box-shadow,color] duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#171A18] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F3FBF3] hover:bg-[#171A18] hover:text-[#F3FBF3] hover:shadow-[0_8px_24px_rgba(23,26,24,0.10)] dark:focus-visible:ring-[#B8F23A] dark:focus-visible:ring-offset-[#0F1210] dark:hover:bg-[#E8EFE8] dark:hover:text-[#171A18]" href="#stations">Переглянути станції на мапі</a>
             </div>
           </div>
 
@@ -148,7 +204,7 @@
               </button>
               <figcaption class="text-s">Станція «Площа Ринок», вул. Сербська, 2</figcaption>
             </figure>
-            <a class="btn btn-primary transition-[background-color,box-shadow,color] duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#171A18] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F3FBF3] hover:bg-[#262B28] hover:shadow-[0_8px_24px_rgba(23,26,24,0.10)]" href="#booking">Взяти цей E-Bike зараз</a>
+            <a class="btn btn-primary transition-[background-color,box-shadow,color] duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#171A18] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F3FBF3] hover:bg-[#262B28] hover:shadow-[0_8px_24px_rgba(23,26,24,0.10)] dark:focus-visible:ring-[#B8F23A] dark:focus-visible:ring-offset-[#0F1210] dark:hover:bg-white" href="#booking">Взяти цей E-Bike зараз</a>
           </aside>
         </div>
       </section>
@@ -159,9 +215,9 @@
 
           <!-- 1. Заголовок віджета -->
           <header id="calculator-header" class="mb-8 max-w-2xl">
-            <p class="label" id="calculator-eyebrow">Live cost estimator</p>
+            <p class="label" id="calculator-eyebrow">Калькулятор оренди</p>
             <h2 class="title-l" id="calculator-title">Розрахуйте вартість оренди велосипеда</h2>
-            <p class="text text-ink-secondary" id="calculator-description">
+            <p class="text text-ink-secondary dark:text-[#A3ACA3]" id="calculator-description">
               Оберіть велосипед, тривалість, кількість, маршрут і спорядження: сума оновлюється миттєво.
             </p>
           </header>
@@ -173,7 +229,7 @@
             <div id="calculator-steps" class="flex flex-col gap-4">
 
               <!-- 7. Загальна область повідомлень про помилки -->
-              <div id="calc-errors" class="rounded-xl border-l-4 border-danger bg-danger/5 p-4 text-sm text-danger"
+              <div id="calc-errors" class="rounded-xl border-l-4 border-danger bg-danger/5 p-4 text-sm text-danger dark:bg-danger/15 dark:text-[#FF8A80]"
                    aria-labelledby="calc-errors-title" hidden>
                 <div id="calc-errors-inner" class="flex gap-3">
                   <svg class="mt-0.5 size-4 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16zm-.9-11.6a.9.9 0 1 1 1.8 0v4a.9.9 0 1 1-1.8 0v-4zM10 14.8a1 1 0 1 0 0-2 1 1 0 0 0 0 2z" clip-rule="evenodd"/></svg>
@@ -187,62 +243,80 @@
               </div>
 
               <!-- Крок 1. Тип велосипеда -->
-              <fieldset id="step-bike" class="rounded-xl border border-line-subtle bg-surface-card p-4 shadow-sm md:p-6">
+              <fieldset id="step-bike" class="rounded-xl border border-line-subtle bg-surface-card p-4 shadow-sm transition-colors md:p-6 has-[[aria-invalid=true]]:border-danger/40 dark:border-[#2C332D] dark:bg-[#181C19]"
+                        aria-describedby="bike-hint bike-error">
                 <legend id="step-bike-title" class="float-left mb-4 w-full font-heading text-lg font-bold">
                   1. Оберіть тип велосипеда
                 </legend>
 
                 <div id="bike-type-options" class="clear-both grid gap-3 sm:grid-cols-3">
                   <label id="bike-city-card" for="bike-city"
-                         class="relative flex cursor-pointer flex-col gap-1 rounded-xl border border-line-subtle bg-surface-card p-4 transition hover:border-primary has-[:checked]:border-primary has-[:checked]:bg-accent/20 has-[:checked]:shadow-glow has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary has-[:focus-visible]:ring-offset-2">
-                    <input type="radio" id="bike-city" name="bike-type" value="city"
-                           data-name="City Commuter" data-rate="45" class="peer sr-only">
-                    <span id="bike-city-check" class="absolute right-3 top-3 grid size-6 place-items-center rounded-full bg-primary text-xs font-bold text-accent opacity-0 transition peer-checked:opacity-100" aria-hidden="true">✓</span>
+                         class="relative flex cursor-pointer flex-col gap-1 rounded-xl border border-line-subtle bg-surface-card p-4 transition hover:border-primary has-[:checked]:border-primary has-[:checked]:bg-accent/20 has-[:checked]:shadow-glow has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary has-[:focus-visible]:ring-offset-2 has-[[aria-invalid=true]]:border-danger dark:border-[#2C332D] dark:bg-[#181C19] dark:hover:border-accent dark:has-[:checked]:border-accent dark:has-[:checked]:bg-accent/10 dark:has-[:focus-visible]:ring-accent dark:ring-offset-[#181C19]">
+                    <input type="checkbox" id="bike-city" name="bike-type" value="city"
+                           data-name="City Commuter" data-rate="45" aria-invalid="false" class="peer sr-only">
+                    <span id="bike-city-check" class="absolute right-3 top-3 grid size-6 place-items-center rounded-full bg-primary text-xs font-bold text-accent opacity-0 transition peer-checked:opacity-100 dark:bg-accent dark:text-primary" aria-hidden="true">✓</span>
                     <strong id="bike-city-name" class="text-base">City Commuter</strong>
-                    <span id="bike-city-rate" class="text-sm text-ink-secondary">45 ₴ / год</span>
+                    <span id="bike-city-rate" class="text-sm text-ink-secondary dark:text-[#A3ACA3]">45 ₴ / год</span>
                   </label>
 
                   <label id="bike-ebike-card" for="bike-ebike"
-                         class="relative flex cursor-pointer flex-col gap-1 rounded-xl border border-line-subtle bg-surface-card p-4 transition hover:border-primary has-[:checked]:border-primary has-[:checked]:bg-accent/20 has-[:checked]:shadow-glow has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary has-[:focus-visible]:ring-offset-2">
-                    <input type="radio" id="bike-ebike" name="bike-type" value="ebike"
-                           data-name="E-Bike Turbo" data-rate="85" class="peer sr-only" checked>
-                    <span id="bike-ebike-check" class="absolute right-3 top-3 grid size-6 place-items-center rounded-full bg-primary text-xs font-bold text-accent opacity-0 transition peer-checked:opacity-100" aria-hidden="true">✓</span>
+                         class="relative flex cursor-pointer flex-col gap-1 rounded-xl border border-line-subtle bg-surface-card p-4 transition hover:border-primary has-[:checked]:border-primary has-[:checked]:bg-accent/20 has-[:checked]:shadow-glow has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary has-[:focus-visible]:ring-offset-2 has-[[aria-invalid=true]]:border-danger dark:border-[#2C332D] dark:bg-[#181C19] dark:hover:border-accent dark:has-[:checked]:border-accent dark:has-[:checked]:bg-accent/10 dark:has-[:focus-visible]:ring-accent dark:ring-offset-[#181C19]">
+                    <input type="checkbox" id="bike-ebike" name="bike-type" value="ebike"
+                           data-name="E-Bike Turbo" data-rate="85" aria-invalid="false" class="peer sr-only">
+                    <span id="bike-ebike-check" class="absolute right-3 top-3 grid size-6 place-items-center rounded-full bg-primary text-xs font-bold text-accent opacity-0 transition peer-checked:opacity-100 dark:bg-accent dark:text-primary" aria-hidden="true">✓</span>
                     <strong id="bike-ebike-name" class="text-base">E-Bike Turbo</strong>
-                    <span id="bike-ebike-rate" class="text-sm text-ink-secondary">85 ₴ / год</span>
+                    <span id="bike-ebike-rate" class="text-sm text-ink-secondary dark:text-[#A3ACA3]">85 ₴ / год</span>
                   </label>
 
                   <label id="bike-mtb-card" for="bike-mtb"
-                         class="relative flex cursor-pointer flex-col gap-1 rounded-xl border border-line-subtle bg-surface-card p-4 transition hover:border-primary has-[:checked]:border-primary has-[:checked]:bg-accent/20 has-[:checked]:shadow-glow has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary has-[:focus-visible]:ring-offset-2">
-                    <input type="radio" id="bike-mtb" name="bike-type" value="mtb"
-                           data-name="Trail MTB" data-rate="60" class="peer sr-only">
-                    <span id="bike-mtb-check" class="absolute right-3 top-3 grid size-6 place-items-center rounded-full bg-primary text-xs font-bold text-accent opacity-0 transition peer-checked:opacity-100" aria-hidden="true">✓</span>
+                         class="relative flex cursor-pointer flex-col gap-1 rounded-xl border border-line-subtle bg-surface-card p-4 transition hover:border-primary has-[:checked]:border-primary has-[:checked]:bg-accent/20 has-[:checked]:shadow-glow has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary has-[:focus-visible]:ring-offset-2 has-[[aria-invalid=true]]:border-danger dark:border-[#2C332D] dark:bg-[#181C19] dark:hover:border-accent dark:has-[:checked]:border-accent dark:has-[:checked]:bg-accent/10 dark:has-[:focus-visible]:ring-accent dark:ring-offset-[#181C19]">
+                    <input type="checkbox" id="bike-mtb" name="bike-type" value="mtb"
+                           data-name="Trail MTB" data-rate="60" aria-invalid="false" class="peer sr-only">
+                    <span id="bike-mtb-check" class="absolute right-3 top-3 grid size-6 place-items-center rounded-full bg-primary text-xs font-bold text-accent opacity-0 transition peer-checked:opacity-100 dark:bg-accent dark:text-primary" aria-hidden="true">✓</span>
                     <strong id="bike-mtb-name" class="text-base">Trail MTB</strong>
-                    <span id="bike-mtb-rate" class="text-sm text-ink-secondary">60 ₴ / год</span>
+                    <span id="bike-mtb-rate" class="text-sm text-ink-secondary dark:text-[#A3ACA3]">60 ₴ / год</span>
                   </label>
                 </div>
+
+                <!-- Помилка типу велосипеда. Регіон aria-live озвучує появу тексту -->
+                <div id="bike-error-region" aria-live="polite">
+                  <p id="bike-error" class="mt-2 flex items-start gap-2 rounded-lg bg-danger/5 px-3 py-2 text-sm font-medium text-danger dark:bg-danger/15 dark:text-[#FF8A80]" hidden>
+                    <svg class="mt-0.5 size-4 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16zm-.9-11.6a.9.9 0 1 1 1.8 0v4a.9.9 0 1 1-1.8 0v-4zM10 14.8a1 1 0 1 0 0-2 1 1 0 0 0 0 2z" clip-rule="evenodd"/></svg>
+                    <span id="bike-error-text" data-error-text>Оберіть тип велосипеда.</span>
+                  </p>
+                </div>
+
+                <p id="bike-hint" class="mt-3 text-sm text-ink-secondary dark:text-[#A3ACA3]">
+                  Оберіть один тип. Щоб зняти вибір, натисніть на картку ще раз.
+                </p>
               </fieldset>
 
               <!-- Крок 2. Тривалість оренди -->
-              <fieldset id="step-duration" class="rounded-xl border border-line-subtle bg-surface-card p-4 shadow-sm md:p-6">
+              <fieldset id="step-duration" class="rounded-xl border border-line-subtle bg-surface-card p-4 shadow-sm md:p-6 dark:border-[#2C332D] dark:bg-[#181C19]">
                 <legend id="step-duration-title" class="float-left mb-4 w-full font-heading text-lg font-bold">
                   2. Тривалість оренди:
-                  <output id="duration-value" for="duration-range" class="text-primary">2</output>
+                  <output id="duration-value" for="duration-range" class="text-primary dark:text-accent">2</output>
                   <span id="duration-unit">години</span>
                 </legend>
 
                 <div id="duration-control" class="clear-both">
                   <label for="duration-range" id="duration-range-label" class="sr-only">Тривалість оренди в годинах</label>
                   <input type="range" id="duration-range" name="duration" min="1" max="12" step="1" value="2"
-                         class="h-2 w-full cursor-pointer accent-primary aria-[invalid=true]:accent-danger"
+                         class="calc-range" style="--p: 0.0909"
                          aria-invalid="false" aria-describedby="duration-scale duration-error">
 
-                  <div id="duration-scale" class="mt-2 flex justify-between text-xs text-ink-secondary" aria-hidden="true">
-                    <span>1 год</span><span>3 год</span><span>6 год</span><span>9 год</span><span>12 год</span>
+                  <!-- Підписи стоять рівно під відповідним положенням повзунка: --p = (значення − 1) / 11 -->
+                  <div id="duration-scale" class="calc-range-scale text-xs text-ink-secondary dark:text-[#A3ACA3]" aria-hidden="true">
+                    <span style="--p: 0">1 год</span>
+                    <span style="--p: 0.1818">3 год</span>
+                    <span style="--p: 0.4545">6 год</span>
+                    <span style="--p: 0.7273">9 год</span>
+                    <span style="--p: 1">12 год</span>
                   </div>
 
                   <!-- Помилка тривалості: одразу під повзунком. Регіон aria-live озвучує появу тексту -->
                   <div id="duration-error-region" aria-live="polite">
-                    <p id="duration-error" class="mt-2 flex items-start gap-2 rounded-lg bg-danger/5 px-3 py-2 text-sm font-medium text-danger" hidden>
+                    <p id="duration-error" class="mt-2 flex items-start gap-2 rounded-lg bg-danger/5 px-3 py-2 text-sm font-medium text-danger dark:bg-danger/15 dark:text-[#FF8A80]" hidden>
                       <svg class="mt-0.5 size-4 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16zm-.9-11.6a.9.9 0 1 1 1.8 0v4a.9.9 0 1 1-1.8 0v-4zM10 14.8a1 1 0 1 0 0-2 1 1 0 0 0 0 2z" clip-rule="evenodd"/></svg>
                       <span id="duration-error-text" data-error-text>Тривалість має бути від 1 до 12 годин.</span>
                     </p>
@@ -250,59 +324,59 @@
 
                   <div id="duration-presets" class="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4"
                        role="group" aria-label="Швидкий вибір тривалості">
-                    <button type="button" id="preset-1h" data-hours="1" aria-pressed="false"
-                            class="rounded-full border border-line-subtle px-3 py-2 text-sm font-medium transition hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-accent">1 год</button>
-                    <button type="button" id="preset-2h" data-hours="2" aria-pressed="true"
-                            class="rounded-full border border-line-subtle px-3 py-2 text-sm font-medium transition hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-accent">2 год</button>
-                    <button type="button" id="preset-4h" data-hours="4" aria-pressed="false"
-                            class="rounded-full border border-line-subtle px-3 py-2 text-sm font-medium transition hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-accent">4 год</button>
+                    <button type="button" id="preset-3h" data-hours="3" aria-pressed="false"
+                            class="rounded-full border border-line-subtle px-3 py-2 text-sm font-medium transition hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-accent dark:border-[#2C332D] dark:hover:border-accent dark:focus-visible:ring-accent dark:aria-pressed:border-accent dark:aria-pressed:bg-accent dark:aria-pressed:text-primary">3 год</button>
+                    <button type="button" id="preset-6h" data-hours="6" aria-pressed="false"
+                            class="rounded-full border border-line-subtle px-3 py-2 text-sm font-medium transition hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-accent dark:border-[#2C332D] dark:hover:border-accent dark:focus-visible:ring-accent dark:aria-pressed:border-accent dark:aria-pressed:bg-accent dark:aria-pressed:text-primary">6 год</button>
+                    <button type="button" id="preset-9h" data-hours="9" aria-pressed="false"
+                            class="rounded-full border border-line-subtle px-3 py-2 text-sm font-medium transition hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-accent dark:border-[#2C332D] dark:hover:border-accent dark:focus-visible:ring-accent dark:aria-pressed:border-accent dark:aria-pressed:bg-accent dark:aria-pressed:text-primary">9 год</button>
                     <button type="button" id="preset-12h" data-hours="12" aria-pressed="false"
-                            class="rounded-full border border-line-subtle px-3 py-2 text-sm font-medium transition hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-accent">12 год</button>
+                            class="rounded-full border border-line-subtle px-3 py-2 text-sm font-medium transition hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-accent dark:border-[#2C332D] dark:hover:border-accent dark:focus-visible:ring-accent dark:aria-pressed:border-accent dark:aria-pressed:bg-accent dark:aria-pressed:text-primary">12 год</button>
                   </div>
 
                 </div>
               </fieldset>
 
               <!-- Крок 3. Кількість велосипедів (поле кількості) -->
-              <fieldset id="step-quantity" class="rounded-xl border border-line-subtle bg-surface-card p-4 shadow-sm transition-colors md:p-6 has-[[aria-invalid=true]]:border-danger/40">
+              <fieldset id="step-quantity" class="rounded-xl border border-line-subtle bg-surface-card p-4 shadow-sm transition-colors md:p-6 has-[[aria-invalid=true]]:border-danger/40 dark:border-[#2C332D] dark:bg-[#181C19]">
                 <legend id="step-quantity-title" class="float-left mb-4 w-full font-heading text-lg font-bold">
                   3. Кількість велосипедів
                 </legend>
 
                 <div id="quantity-control" class="clear-both">
                   <label for="bikes-count" id="bikes-count-label" class="sr-only">Кількість велосипедів, від 1 до 10</label>
-                  <div id="bikes-stepper" class="flex w-full max-w-[240px] items-center rounded-full border border-line-control bg-surface-card p-1 transition-[border-color,box-shadow,background-color] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary has-[[aria-invalid=true]]:border-danger has-[[aria-invalid=true]]:bg-danger/5 has-[[aria-invalid=true]]:ring-4 has-[[aria-invalid=true]]:ring-danger/15 has-[[aria-invalid=true]:focus]:ring-danger/35">
+                  <div id="bikes-stepper" class="flex w-full max-w-[240px] items-center rounded-full border border-line-control bg-surface-card p-1 transition-[border-color,box-shadow,background-color] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary has-[[aria-invalid=true]]:border-danger has-[[aria-invalid=true]]:bg-danger/5 has-[[aria-invalid=true]]:ring-4 has-[[aria-invalid=true]]:ring-danger/15 has-[[aria-invalid=true]:focus]:ring-danger/35 dark:border-[#6B746B] dark:bg-[#181C19] dark:has-[:focus-visible]:ring-accent">
                     <button type="button" id="bikes-decrease" aria-controls="bikes-count" aria-label="Зменшити кількість велосипедів" disabled
-                            class="grid size-10 shrink-0 place-items-center rounded-full bg-surface-alt text-lg font-bold transition hover:bg-accent disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-surface-alt">−</button>
+                            class="grid size-10 shrink-0 place-items-center rounded-full bg-surface-alt text-lg font-bold transition hover:bg-accent disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-surface-alt dark:bg-[#222823] dark:disabled:hover:bg-[#222823]">−</button>
                     <input type="number" id="bikes-count" name="bikes-count" min="1" max="10" step="1" value="1"
                            inputmode="numeric" required aria-invalid="false"
                            aria-describedby="bikes-count-error bikes-count-hint"
                            class="w-full min-w-0 bg-transparent text-center text-lg font-bold tabular-nums outline-none aria-[invalid=true]:text-danger [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none">
                     <button type="button" id="bikes-increase" aria-controls="bikes-count" aria-label="Збільшити кількість велосипедів"
-                            class="grid size-10 shrink-0 place-items-center rounded-full bg-surface-alt text-lg font-bold transition hover:bg-accent disabled:cursor-not-allowed disabled:opacity-40">+</button>
+                            class="grid size-10 shrink-0 place-items-center rounded-full bg-surface-alt text-lg font-bold transition hover:bg-accent disabled:cursor-not-allowed disabled:opacity-40 dark:bg-[#222823]">+</button>
                   </div>
 
                   <!-- Помилка кількості: одразу під полем. Регіон aria-live озвучує появу тексту -->
                   <div id="bikes-count-error-region" aria-live="polite">
-                    <p id="bikes-count-error" class="mt-2 flex max-w-md items-start gap-2 rounded-lg bg-danger/5 px-3 py-2 text-sm font-medium text-danger" hidden>
+                    <p id="bikes-count-error" class="mt-2 flex max-w-md items-start gap-2 rounded-lg bg-danger/5 px-3 py-2 text-sm font-medium text-danger dark:bg-danger/15 dark:text-[#FF8A80]" hidden>
                       <svg class="mt-0.5 size-4 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16zm-.9-11.6a.9.9 0 1 1 1.8 0v4a.9.9 0 1 1-1.8 0v-4zM10 14.8a1 1 0 1 0 0-2 1 1 0 0 0 0 2z" clip-rule="evenodd"/></svg>
                       <span id="bikes-count-error-text" data-error-text>Введіть ціле число від 1 до 10.</span>
                     </p>
                   </div>
 
-                  <p id="bikes-count-hint" class="mt-3 text-sm text-ink-secondary">
+                  <p id="bikes-count-hint" class="mt-3 text-sm text-ink-secondary dark:text-[#A3ACA3]">
                     Від 5 велосипедів діє знижка 10%. Групам понад 10 осіб
-                    <a id="group-request-link" href="feedback-form/index.html" class="font-semibold text-primary underline underline-offset-2 hover:text-ink-secondary">залиште заявку</a>.
+                    <a id="group-request-link" href="feedback-form/index.html" class="font-semibold text-primary underline underline-offset-2 hover:text-ink-secondary dark:text-accent dark:hover:text-[#C9D1C9]">залиште заявку</a>.
                   </p>
 
-                  <p id="discount-badge" class="mt-3 inline-flex items-center gap-2 rounded-full bg-success/10 px-3 py-1 text-sm font-semibold text-success" hidden>
+                  <p id="discount-badge" class="mt-3 inline-flex items-center gap-2 rounded-full bg-success/10 px-3 py-1 text-sm font-semibold text-success dark:bg-success/20 dark:text-[#6EE7A0]" hidden>
                     Групова знижка −10% застосована
                   </p>
                 </div>
               </fieldset>
 
               <!-- Крок 4. Маршрут (select) -->
-              <fieldset id="step-route" class="rounded-xl border border-line-subtle bg-surface-card p-4 shadow-sm md:p-6">
+              <fieldset id="step-route" class="rounded-xl border border-line-subtle bg-surface-card p-4 shadow-sm md:p-6 dark:border-[#2C332D] dark:bg-[#181C19]">
                 <legend id="step-route-title" class="float-left mb-4 w-full font-heading text-lg font-bold">
                   4. Маршрут
                 </legend>
@@ -311,7 +385,7 @@
                   <label for="route-select" id="route-select-label" class="sr-only">Оберіть маршрут</label>
                   <div id="route-select-wrapper" class="relative">
                     <select id="route-select" name="route" aria-describedby="route-hint"
-                            class="w-full cursor-pointer appearance-none rounded-xl border border-line-control bg-surface-card py-3 pl-4 pr-10 text-[15px] font-medium transition hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                            class="w-full cursor-pointer appearance-none rounded-xl border border-line-control bg-surface-card py-3 pl-4 pr-10 text-[15px] font-medium transition hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-[#6B746B] dark:bg-[#181C19] dark:hover:border-accent dark:focus-visible:ring-accent">
                       <option id="route-none" value="none" data-price="0" selected>Без маршруту</option>
                       <option id="route-old-town" value="old-town" data-price="60">Старим містом · +60 ₴</option>
                       <option id="route-outside" value="outside" data-price="150">За межі міста · +150 ₴</option>
@@ -320,68 +394,118 @@
                       <path d="M5.3 7.3a1 1 0 0 1 1.4 0L10 10.6l3.3-3.3a1 1 0 1 1 1.4 1.4l-4 4a1 1 0 0 1-1.4 0l-4-4a1 1 0 0 1 0-1.4z"/>
                     </svg>
                   </div>
-                  <p id="route-hint" class="mt-3 text-sm text-ink-secondary">
+                  <p id="route-hint" class="mt-3 text-sm text-ink-secondary dark:text-[#A3ACA3]">
                     Ціна маршруту — за всю групу, незалежно від кількості велосипедів.
                   </p>
                 </div>
               </fieldset>
 
               <!-- Крок 5. Додаткове спорядження (checkbox) -->
-              <fieldset id="step-equipment" class="rounded-xl border border-line-subtle bg-surface-card p-4 shadow-sm md:p-6">
+              <fieldset id="step-equipment" class="rounded-xl border border-line-subtle bg-surface-card p-4 shadow-sm md:p-6 dark:border-[#2C332D] dark:bg-[#181C19]">
                 <legend id="step-equipment-title" class="float-left mb-4 w-full font-heading text-lg font-bold">
                   5. Додаткове спорядження
                 </legend>
 
-                <div id="equipment-options" class="clear-both grid gap-3 sm:grid-cols-2">
-                  <label id="opt-gps-card" for="opt-gps"
-                         class="flex cursor-pointer items-center gap-3 rounded-xl border border-line-subtle p-4 transition hover:border-primary has-[:checked]:border-primary has-[:checked]:bg-accent/20">
+                <div id="equipment-options" class="clear-both grid gap-4">
+                  <!--<label id="opt-gps-card" for="opt-gps"
+                         class="flex cursor-pointer items-center gap-3 rounded-xl border border-line-subtle p-4 transition hover:border-primary has-[:checked]:border-primary has-[:checked]:bg-accent/20 dark:border-[#2C332D] dark:hover:border-accent dark:has-[:checked]:border-accent dark:has-[:checked]:bg-accent/10">
                     <input type="checkbox" id="opt-gps" name="equipment" value="gps" data-name="GPS-навігація" data-price="0"
-                           class="size-[18px] shrink-0 cursor-pointer accent-primary">
+                           class="size-[18px] shrink-0 cursor-pointer accent-primary dark:accent-accent">
                     <span id="opt-gps-name" class="flex-1 text-[15px] font-medium">GPS-навігація</span>
-                    <span id="opt-gps-price" class="rounded-full bg-surface-alt px-2.5 py-1 text-xs font-semibold">Безкоштовно</span>
-                  </label>
+                    <span id="opt-gps-price" class="rounded-full bg-surface-alt px-2.5 py-1 text-xs font-semibold dark:bg-[#222823]">Безкоштовно</span>
+                  </label>-->
 
                   <label id="opt-helmet-card" for="opt-helmet"
-                         class="flex cursor-pointer items-center gap-3 rounded-xl border border-line-subtle p-4 transition hover:border-primary has-[:checked]:border-primary has-[:checked]:bg-accent/20">
+                         class="flex cursor-pointer items-center gap-3 rounded-xl border border-line-subtle p-4 transition hover:border-primary has-[:checked]:border-primary has-[:checked]:bg-accent/20 dark:border-[#2C332D] dark:hover:border-accent dark:has-[:checked]:border-accent dark:has-[:checked]:bg-accent/10">
                     <input type="checkbox" id="opt-helmet" name="equipment" value="helmet" data-name="Шолом безпеки" data-price="20"
-                           class="size-[18px] shrink-0 cursor-pointer accent-primary" checked>
+                           class="size-[18px] shrink-0 cursor-pointer accent-primary dark:accent-accent" checked>
                     <span id="opt-helmet-name" class="flex-1 text-[15px] font-medium">Шолом безпеки</span>
-                    <span id="opt-helmet-price" class="rounded-full bg-surface-alt px-2.5 py-1 text-xs font-semibold">+20 ₴ / байк</span>
+                    <span id="opt-helmet-price" class="rounded-full bg-surface-alt px-2.5 py-1 text-xs font-semibold dark:bg-[#222823]">+20 ₴ / байк</span>
                   </label>
 
                   <label id="opt-seat-card" for="opt-seat"
-                         class="flex cursor-pointer items-center gap-3 rounded-xl border border-line-subtle p-4 transition hover:border-primary has-[:checked]:border-primary has-[:checked]:bg-accent/20">
+                         class="flex cursor-pointer items-center gap-3 rounded-xl border border-line-subtle p-4 transition hover:border-primary has-[:checked]:border-primary has-[:checked]:bg-accent/20 dark:border-[#2C332D] dark:hover:border-accent dark:has-[:checked]:border-accent dark:has-[:checked]:bg-accent/10">
                     <input type="checkbox" id="opt-seat" name="equipment" value="seat" data-name="Дитяче сидіння" data-price="50"
-                           class="size-[18px] shrink-0 cursor-pointer accent-primary">
+                           class="size-[18px] shrink-0 cursor-pointer accent-primary dark:accent-accent">
                     <span id="opt-seat-name" class="flex-1 text-[15px] font-medium">Дитяче сидіння</span>
-                    <span id="opt-seat-price" class="rounded-full bg-surface-alt px-2.5 py-1 text-xs font-semibold">+50 ₴ / байк</span>
+                    <span id="opt-seat-price" class="rounded-full bg-surface-alt px-2.5 py-1 text-xs font-semibold dark:bg-[#222823]">+50 ₴ / байк</span>
                   </label>
 
                   <label id="opt-insurance-card" for="opt-insurance"
-                         class="flex cursor-pointer items-center gap-3 rounded-xl border border-line-subtle p-4 transition hover:border-primary has-[:checked]:border-primary has-[:checked]:bg-accent/20">
+                         class="flex cursor-pointer items-center gap-3 rounded-xl border border-line-subtle p-4 transition hover:border-primary has-[:checked]:border-primary has-[:checked]:bg-accent/20 dark:border-[#2C332D] dark:hover:border-accent dark:has-[:checked]:border-accent dark:has-[:checked]:bg-accent/10">
                     <input type="checkbox" id="opt-insurance" name="equipment" value="insurance" data-name="Страховка BikeDash Care" data-price="40"
-                           class="size-[18px] shrink-0 cursor-pointer accent-primary" checked>
+                           class="size-[18px] shrink-0 cursor-pointer accent-primary dark:accent-accent" checked>
                     <span id="opt-insurance-name" class="flex-1 text-[15px] font-medium">Страховка BikeDash Care</span>
-                    <span id="opt-insurance-price" class="rounded-full bg-surface-alt px-2.5 py-1 text-xs font-semibold">+40 ₴ / байк</span>
+                    <span id="opt-insurance-price" class="rounded-full bg-surface-alt px-2.5 py-1 text-xs font-semibold dark:bg-[#222823]">+40 ₴ / байк</span>
                   </label>
                 </div>
+              </fieldset>
+
+              <!-- Крок 6. Хаб видачі (checkbox: за замовчуванням не обрано, вибір можна зняти повторним кліком) -->
+              <fieldset id="step-hub" class="rounded-xl border border-line-subtle bg-surface-card p-4 shadow-sm transition-colors md:p-6 has-[[aria-invalid=true]]:border-danger/40 dark:border-[#2C332D] dark:bg-[#181C19]"
+                        aria-describedby="hub-hint hub-error">
+                <legend id="step-hub-title" class="float-left mb-4 w-full font-heading text-lg font-bold">
+                  6. Хаб видачі
+                </legend>
+
+                <div id="hub-options" class="clear-both grid gap-3 sm:grid-cols-2">
+                  <label id="hub-1-card" for="hub-1"
+                         class="relative flex cursor-pointer flex-col gap-1 rounded-xl border border-line-subtle bg-surface-card p-4 pr-12 transition hover:border-primary has-[:checked]:border-primary has-[:checked]:bg-accent/20 has-[:checked]:shadow-glow has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary has-[:focus-visible]:ring-offset-2 has-[[aria-invalid=true]]:border-danger dark:border-[#2C332D] dark:bg-[#181C19] dark:hover:border-accent dark:has-[:checked]:border-accent dark:has-[:checked]:bg-accent/10 dark:has-[:focus-visible]:ring-accent dark:ring-offset-[#181C19]">
+                    <input type="checkbox" id="hub-1" name="hub" value="hub-1"
+                           data-name="Площа Ринок (Хаб #1)"
+                           data-bikes-ebike="4" data-bikes-city="4" data-bikes-mtb="0"
+                           aria-invalid="false" class="peer sr-only">
+                    <span id="hub-1-check" class="absolute right-3 top-3 grid size-6 place-items-center rounded-full border border-line-control text-xs font-bold text-accent transition peer-checked:border-primary peer-checked:bg-primary [&>*]:opacity-0 peer-checked:[&>*]:opacity-100 dark:border-[#6B746B] dark:peer-checked:border-accent dark:peer-checked:bg-accent dark:text-primary" aria-hidden="true"><span>✓</span></span>
+                    <strong id="hub-1-name" class="text-base">Площа Ринок (Хаб #1)</strong>
+                    <span id="hub-1-address" class="text-sm text-ink-secondary dark:text-[#A3ACA3]">вул. Сербська, 2</span>
+                    <span id="hub-1-bikes" class="text-sm text-ink-secondary dark:text-[#A3ACA3]">Вільно: 4 E-Bike, 4 City, 0 Trail</span>
+                  </label>
+
+                  <label id="hub-2-card" for="hub-2"
+                         class="relative flex cursor-pointer flex-col gap-1 rounded-xl border border-line-subtle bg-surface-card p-4 pr-12 transition hover:border-primary has-[:checked]:border-primary has-[:checked]:bg-accent/20 has-[:checked]:shadow-glow has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary has-[:focus-visible]:ring-offset-2 has-[[aria-invalid=true]]:border-danger dark:border-[#2C332D] dark:bg-[#181C19] dark:hover:border-accent dark:has-[:checked]:border-accent dark:has-[:checked]:bg-accent/10 dark:has-[:focus-visible]:ring-accent dark:ring-offset-[#181C19]">
+                    <input type="checkbox" id="hub-2" name="hub" value="hub-2"
+                           data-name="Оперний театр (Хаб #2)"
+                           data-bikes-ebike="3" data-bikes-city="2" data-bikes-mtb="1"
+                           aria-invalid="false" class="peer sr-only">
+                    <span id="hub-2-check" class="absolute right-3 top-3 grid size-6 place-items-center rounded-full border border-line-control text-xs font-bold text-accent transition peer-checked:border-primary peer-checked:bg-primary [&>*]:opacity-0 peer-checked:[&>*]:opacity-100 dark:border-[#6B746B] dark:peer-checked:border-accent dark:peer-checked:bg-accent dark:text-primary" aria-hidden="true"><span>✓</span></span>
+                    <strong id="hub-2-name" class="text-base">Оперний театр (Хаб #2)</strong>
+                    <span id="hub-2-address" class="text-sm text-ink-secondary dark:text-[#A3ACA3]">просп. Свободи, 28</span>
+                    <span id="hub-2-bikes" class="text-sm text-ink-secondary dark:text-[#A3ACA3]">Вільно: 3 E-Bike, 2 City, 1 Trail</span>
+                  </label>
+                </div>
+
+                <!-- Помилка хабу. Регіон aria-live озвучує появу тексту -->
+                <div id="hub-error-region" aria-live="polite">
+                  <p id="hub-error" class="mt-2 flex items-start gap-2 rounded-lg bg-danger/5 px-3 py-2 text-sm font-medium text-danger dark:bg-danger/15 dark:text-[#FF8A80]" hidden>
+                    <svg class="mt-0.5 size-4 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16zm-.9-11.6a.9.9 0 1 1 1.8 0v4a.9.9 0 1 1-1.8 0v-4zM10 14.8a1 1 0 1 0 0-2 1 1 0 0 0 0 2z" clip-rule="evenodd"/></svg>
+                    <span id="hub-error-text" data-error-text>Оберіть хаб, де заберете велосипед.</span>
+                  </p>
+                </div>
+
+                <p id="hub-hint" class="mt-3 text-sm text-ink-secondary dark:text-[#A3ACA3]">
+                  Оберіть один хаб. Щоб зняти вибір, натисніть на картку ще раз.
+                </p>
               </fieldset>
             </div>
 
             <!-- 6. Блок загальної вартості (права колонка; на мобільному — під кроками) -->
-            <aside id="calc-summary" class="rounded-xl bg-primary p-6 text-ink-inverse shadow-card lg:sticky lg:top-[90px]"
+            <aside id="calc-summary" class="rounded-xl bg-primary p-6 text-ink-inverse shadow-card lg:sticky lg:top-[90px] dark:bg-[#1E2420] dark:ring-1 dark:ring-[#2C332D]"
                    aria-labelledby="summary-title">
               <h3 id="summary-title" class="font-heading text-lg font-bold text-white">Деталізація розрахунку</h3>
 
               <dl id="summary-breakdown" class="mt-4 divide-y divide-line-inverse text-sm">
-                <div id="summary-row-bike" class="flex justify-between gap-4 py-3">
-                  <dt id="summary-bike-label" class="text-ink-inverse-soft">E-Bike Turbo · 2 год × 85 ₴ × 1</dt>
-                  <dd id="summary-bike-cost" class="font-semibold tabular-nums text-white">170 ₴</dd>
+                <div id="summary-row-hub" class="flex justify-between gap-4 py-3">
+                  <dt id="summary-hub-label" class="text-ink-inverse-soft">Хаб видачі</dt>
+                  <dd id="summary-hub-cost" class="text-right font-semibold text-white">Не обрано</dd>
                 </div>
-                <div id="summary-row-gps" class="flex justify-between gap-4 py-3" hidden>
+                <div id="summary-row-bike" class="flex justify-between gap-4 py-3">
+                  <dt id="summary-bike-label" class="text-ink-inverse-soft">Тип велосипеда не обрано</dt>
+                  <dd id="summary-bike-cost" class="font-semibold tabular-nums text-white">—</dd>
+                </div>
+                <!--<div id="summary-row-gps" class="flex justify-between gap-4 py-3" hidden>
                   <dt id="summary-gps-label" class="text-ink-inverse-soft">GPS-навігація</dt>
                   <dd id="summary-gps-cost" class="font-semibold text-white">Безкоштовно</dd>
-                </div>
+                </div>-->
                 <div id="summary-row-helmet" class="flex justify-between gap-4 py-3">
                   <dt id="summary-helmet-label" class="text-ink-inverse-soft">Шолом безпеки × 1</dt>
                   <dd id="summary-helmet-cost" class="font-semibold tabular-nums text-white">20 ₴</dd>
@@ -407,10 +531,10 @@
               <div id="summary-total-block" class="mt-2 border-t border-line-inverse pt-4">
                 <p id="summary-total-label" class="text-sm text-ink-inverse-soft">Разом до сплати</p>
                 <output id="summary-total" name="total"
-                        for="bike-city bike-ebike bike-mtb duration-range bikes-count route-select opt-gps opt-helmet opt-seat opt-insurance"
+                        for="bike-city bike-ebike bike-mtb duration-range bikes-count route-select opt-gps opt-helmet opt-seat opt-insurance hub-1 hub-2"
                         aria-live="polite"
-                        class="mt-1 flex font-heading text-4xl font-extrabold tabular-nums text-accent md:text-5xl">230 ₴</output>
-                <p id="summary-deposit" class="mt-1 text-xs text-ink-inverse-muted">0 ₴ депозит · оплата після підтвердження</p>
+                        class="mt-1 flex font-heading text-4xl font-extrabold tabular-nums text-accent md:text-5xl">0 ₴</output>
+               
               </div>
 
               <a id="calc-to-booking" href="#booking"
@@ -427,11 +551,11 @@
 
       <!-- Мобільна панель підсумку (до 1024 px). Показуватиме JS, коли калькулятор у полі зору -->
       <div id="mobile-total-bar" role="region" aria-label="Підсумок оренди"
-           class="fixed inset-x-0 bottom-0 z-40 border-t border-line-inverse bg-primary px-5 py-3 text-white shadow-card lg:hidden" hidden>
+           class="fixed inset-x-0 bottom-0 z-40 border-t border-line-inverse bg-primary px-5 py-3 text-white shadow-card lg:hidden dark:bg-[#1E2420] dark:ring-1 dark:ring-[#2C332D]" hidden>
         <div id="mobile-total-inner" class="mx-auto flex max-w-container items-center justify-between gap-4">
           <div id="mobile-total-info">
             <p id="mobile-total-label" class="text-xs text-ink-inverse-muted">Разом</p>
-            <p id="mobile-total" class="font-heading text-2xl font-extrabold tabular-nums text-accent">230 ₴</p>
+            <p id="mobile-total" class="font-heading text-2xl font-extrabold tabular-nums text-accent">0 ₴</p>
           </div>
           <a id="mobile-to-booking" href="#booking"
              class="rounded-full bg-accent px-5 py-2.5 text-sm font-bold text-primary transition hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-primary">
@@ -447,111 +571,25 @@
           <h2 class="title-l" id="bikes-title">Велопрокат: оберіть свій байк</h2>
           <p class="text">Натисніть на картку або «Забронювати» — модель одразу з’явиться в калькуляторі.</p>
 
-          <div class="bike-grid">
-
-            <!-- КАРТКА 1 -->
-            <article class="bike-card bike-card--featured is-selected" data-bike="E-Bike Turbo" aria-labelledby="bike-1-title">
-              <div class="bike-card__ribbon">⚡ Хіт швидкості</div>
-
-              <div class="bike-card__top">
-                <div class="bike-card__icon" aria-hidden="true">
-                  <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
-                </div>
-                <div class="bike-card__status bike-card__status--low"><span class="bike-card__dot"></span>Залишилось 3 байки</div>
-              </div>
-
-              <p class="bike-card__class">Клас Turbo / Електроасист</p>
-              <h3 class="bike-card__title" id="bike-1-title"><a href="#calculator">E-Bike Express Turbo</a></h3>
-              <p class="bike-card__desc">Інтелектуальний електровелосипед із датчиком крутного моменту та запасом ходу до 85 км на одному заряді.</p>
-
-              <dl class="bike-card__specs">
-                <div><dt>Батарея</dt><dd>85 км</dd></div>
-                <div><dt>Макс. швидк.</dt><dd>25 км/год</dd></div>
-                <div><dt>Заряд</dt><dd class="is-good">98%</dd></div>
-              </dl>
-
-              <div class="bike-card__footer">
-                <div class="bike-card__price">
-                  <span class="bike-card__price-label">Тариф оренди</span>
-                  <strong>85 ₴</strong><span>/ год</span>
-                </div>
-                <button type="button" class="bike-card__btn transition-[background-color,box-shadow,color] duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#171A18] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F3FBF3] hover:bg-[#A5DC2F] hover:shadow-[0_4px_18px_rgba(184,242,58,0.4)]" aria-label="Забронювати E-Bike Express Turbo">
-                  <span class="bike-card__btn-label">Забронювати</span>
-                  <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
-                </button>
-              </div>
-            </article>
-
-            <!-- КАРТКА 2 -->
-            <article class="bike-card" data-bike="City Commuter" aria-labelledby="bike-2-title">
-              <div class="bike-card__top">
-                <div class="bike-card__icon" aria-hidden="true">
-                  <svg fill="currentColor" viewBox="0 0 24 24"><path d="M15.5 5.5c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zM5 12c-2.8 0-5 2.2-5 5s2.2 5 5 5 5-2.2 5-5-2.2-5-5-5zm0 8.5c-1.9 0-3.5-1.6-3.5-3.5s1.6-3.5 3.5-3.5 3.5 1.6 3.5 3.5-1.6 3.5-3.5 3.5zm5.8-10l2.4-2.4.8.8c1.3 1.3 3 2.1 5.1 2.1V9c-1.5 0-2.7-.6-3.6-1.5l-1.9-1.9c-.5-.4-1-.7-1.6-.7s-1.1.2-1.4.6L8.5 8.4c-.3.4-.5.8-.5 1.3v4.3h2v-3.4l1.5-1.5-1.4 6.8c-.8.3-1.5.9-2 1.6h2.2c.4-.4.9-.8 1.4-1.1L12.5 11l.9 3.5h-2.6v2h4.1l-1.3-6.5-.5-.2.5 1.8-.8-1.1zm7.7 1.5c-2.8 0-5 2.2-5 5s2.2 5 5 5 5-2.2 5-5-2.2-5-5-5zm0 8.5c-1.9 0-3.5-1.6-3.5-3.5s1.6-3.5 3.5-3.5 3.5 1.6 3.5 3.5-1.6 3.5-3.5 3.5z"/></svg>
-                </div>
-                <div class="bike-card__status"><span class="bike-card__dot"></span>В наявності (14 байків)</div>
-              </div>
-
-              <p class="bike-card__class">Клас А / Міський</p>
-              <h3 class="bike-card__title" id="bike-2-title"><a href="#calculator">City Commuter v2</a></h3>
-              <p class="bike-card__desc">Оренда міського велосипеда: легкий байк із кошиком та планетарною втулкою Shimano Nexus 7. Ідеальний для легких щоденних поїздок.</p>
-
-              <dl class="bike-card__specs">
-                <div><dt>Вага</dt><dd>14.5 кг</dd></div>
-                <div><dt>Запас</dt><dd>—</dd></div>
-                <div><dt>Гальма</dt><dd>Roller V</dd></div>
-              </dl>
-
-              <div class="bike-card__footer">
-                <div class="bike-card__price">
-                  <span class="bike-card__price-label">Тариф оренди</span>
-                  <strong>45 ₴</strong><span>/ год</span>
-                </div>
-                <button type="button" class="bike-card__btn transition-[background-color,box-shadow,color] duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#171A18] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F3FBF3] hover:bg-[#A5DC2F] hover:shadow-[0_4px_18px_rgba(184,242,58,0.4)]" aria-label="Забронювати City Commuter v2">
-                  <span class="bike-card__btn-label">Забронювати</span>
-                  <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
-                </button>
-              </div>
-            </article>
-
-            <!-- КАРТКА 3 -->
-            <article class="bike-card" data-bike="Trail MTB" aria-labelledby="bike-3-title">
-              <div class="bike-card__top">
-                <div class="bike-card__icon" aria-hidden="true">
-                  <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 18l5-8 4 5 5-9 3 12H4z" /></svg>
-                </div>
-                <div class="bike-card__status"><span class="bike-card__dot"></span>В наявності (6 байків)</div>
-              </div>
-
-              <p class="bike-card__class">Клас X / Парковий трейл</p>
-              <h3 class="bike-card__title" id="bike-3-title"><a href="#calculator">Trail MTB Explorer</a></h3>
-              <p class="bike-card__desc">Оренда гірського велосипеда на вихідні: амортизаційна повітряна вилка 120 мм та гідравлічні дискові гальма. Надійний вибір для ґрунтових трас.</p>
-
-              <dl class="bike-card__specs">
-                <div><dt>Вилка</dt><dd>120 мм</dd></div>
-                <div><dt>Колеса</dt><dd>29"</dd></div>
-                <div><dt>Передачі</dt><dd>1x12 Deore</dd></div>
-              </dl>
-
-              <div class="bike-card__footer">
-                <div class="bike-card__price">
-                  <span class="bike-card__price-label">Тариф оренди</span>
-                  <strong>60 ₴</strong><span>/ год</span>
-                </div>
-                <button type="button" class="bike-card__btn transition-[background-color,box-shadow,color] duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#171A18] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F3FBF3] hover:bg-[#A5DC2F] hover:shadow-[0_4px_18px_rgba(184,242,58,0.4)]" aria-label="Забронювати Trail MTB Explorer">
-                  <span class="bike-card__btn-label">Забронювати</span>
-                  <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
-                </button>
-              </div>
-            </article>
-
+          <!-- Картки велосипедів рендеряться з data.json (js/main.js → loadSiteData / renderBikes).
+               Поки дані вантажаться — скелетони; у разі помилки — повідомлення з кнопкою повтору. -->
+          <div class="bike-grid" id="bike-grid" aria-busy="true">
+            <div class="skeleton-card" aria-hidden="true"></div>
+            <div class="skeleton-card" aria-hidden="true"></div>
+            <div class="skeleton-card" aria-hidden="true"></div>
           </div>
+          <div class="data-error" id="bike-grid-error" role="alert" hidden>
+            <p class="data-error__text" data-error-text>Не вдалося завантажити каталог велосипедів.</p>
+            <button type="button" class="btn btn-outline data-error__retry" data-retry>Спробувати ще</button>
+          </div>
+          <noscript><p class="text">Каталог велосипедів відображається за допомогою JavaScript. Увімкніть його або скористайтеся калькулятором нижче.</p></noscript>
         </div>
       </section>
 
 <!-- Нумеровані кроки реалізовані семантичним впорядкованим списком <ol> -->
       <section class="block" id="how-it-works" aria-labelledby="steps-title">
         <div class="container">
-          <h2 class="title-l" id="steps-title"> Прокат велосипедів онлайн без дзвінків: 3 кроки за 91–120 секунд</h2>
+          <h2 class="title-l" id="steps-title"> Прокат велосипедів онлайн без дзвінків: 3 кроки за 3–4 хвилини</h2>
           <ol class="cards cards-3">
             <li class="card">
               <div class="step-num" aria-hidden="true">1</div>
@@ -577,62 +615,19 @@
           <p class="label">Відео · як це працює</p>
           <h2 class="title-l" id="promo-video-title">Як орендувати велосипед за 90 секунд</h2>
           <div class="video-responsive">
-            <iframe
-              src="https://www.youtube-nocookie.com/embed/yQqCLvzoa8U"
-              title="Відео: як орендувати велосипед у BikeDash"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              referrerpolicy="strict-origin-when-cross-origin"
-              allowfullscreen
-              loading="lazy">
-            </iframe>
-          </div>
-        </div>
-      </section>
-
-      <!-- Секція бронювання: повноцінна інтерактивна форма з валідними полями <input> та <label> -->
-      <section class="block" id="booking" aria-labelledby="booking-title">
-        <div class="container">
-          <h2 class="title-l" id="booking-title">Забронювати зараз</h2>
-          <div class="booking">
-            <form class="card" id="booking-form" aria-labelledby="booking-form-title">
-              <h3 class="title-m" id="booking-form-title">Оформлення оренди</h3>
-              
-              <div class="field">
-                <label class="field-label" for="booking-station">Станція видачі</label>
-                <input type="text" id="booking-station" class="input" value="Площа Ринок (Хаб #1)" readonly>
-              </div>
-              <div class="field">
-                <label class="field-label" for="booking-bike">Тип велосипеда</label>
-                <input type="text" id="booking-bike" class="input" value="E-Bike Turbo" readonly>
-              </div>
-              <div class="field">
-                <label class="field-label" for="booking-duration">Тривалість оренди</label>
-                <input type="text" id="booking-duration" class="input" value="2 години" readonly>
-              </div>
-              <div class="field">
-                <label class="field-label" for="booking-phone">Номер телефону</label>
-                <input type="tel" id="booking-phone" class="input" placeholder="+380 (__) ___-__-__" autocomplete="tel" inputmode="tel" required>
-              </div>
-              <div class="field">
-                <label class="field-label" for="booking-payment">Оплата</label>
-                <input type="text" id="booking-payment" class="input" value="Банківська картка / Apple Pay / Google Pay" readonly>
-              </div>
-              
-              <p class="text-s">Погоджуюсь з публічною офертою та страховим полісом</p>
-              <div class="line line-total">
-                <strong>Разом до сплати</strong>
-                <output class="total-price" id="booking-total-price" aria-label="Сума до сплати"><strong>230 ₴</strong></output>
-              </div>
-              <button type="submit" class="btn btn-accent transition-[background-color,box-shadow,color] duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#171A18] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F3FBF3] hover:bg-[#A5DC2F] hover:shadow-[0_4px_18px_rgba(184,242,58,0.4)]">Сплатити та розблокувати</button>
-            </form>
-
-            <article class="card card-confirm" aria-labelledby="confirmation-title">
-              <h3 class="title-m" id="confirmation-title" tabindex="-1">Бронювання підтверджено</h3>
-              <p class="text">Ваш PIN-код:</p>
-              <output class="pin" id="booking-pin" aria-label="Ваш персональний PIN-код">0000</output>
-              <figure class="placeholder" role="img" aria-label="QR-код для розблокування смарт-замка">QR-код</figure>
-              <p class="text-s">Введіть PIN на замку або скануйте QR.</p>
-            </article>
+            <!-- Фасад: плеєр YouTube (~1 МБ JS і сторонні cookie) вантажиться лише після кліку; js/main.js -->
+            <button type="button" class="video-facade"
+              data-video-src="https://www.youtube-nocookie.com/embed/yQqCLvzoa8U?autoplay=1"
+              data-video-title="Відео: як орендувати велосипед у BikeDash"
+              aria-label="Відтворити відео: як орендувати велосипед за 90 секунд">
+              <picture>
+                <source srcset="https://i.ytimg.com/vi_webp/yQqCLvzoa8U/sddefault.webp" type="image/webp">
+                <img class="video-facade__poster" src="https://i.ytimg.com/vi/yQqCLvzoa8U/hqdefault.jpg" alt="" width="640" height="480" loading="lazy" decoding="async">
+              </picture>
+              <span class="video-facade__play" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.52.85l10.4-6.5a1 1 0 0 0 0-1.7L9.52 4.65A1 1 0 0 0 8 5.5z"/></svg>
+              </span>
+            </button>
           </div>
         </div>
       </section>
@@ -641,159 +636,33 @@
         <div class="mx-auto max-w-6xl px-4">
           <div class="text-center max-w-2xl mx-auto mb-10 sm:mb-14">
             <p class="label mb-3">Відгуки</p>
-            <h2 id="reviews-title" class="text-3xl sm:text-4xl font-extrabold tracking-tight text-neutral-900 leading-tight">
+            <h2 id="reviews-title" class="text-3xl sm:text-4xl font-extrabold tracking-tight text-neutral-900 leading-tight dark:text-[#E8EFE8]">
               Що кажуть наші велосипедисти
             </h2>
-            <p class="mt-4 text-neutral-600 leading-relaxed">
+            <p class="mt-4 text-neutral-600 leading-relaxed dark:text-[#A3ACA3]">
               Понад 10 000 поїздок по місту. Ось думки людей, які катаються з BikeDash щодня.
             </p>
           </div>
 
           <div class="relative">
             <div class="swiper reviews-swiper" role="region" aria-label="Відгуки клієнтів BikeDash">
-              <ul class="swiper-wrapper list-none p-0 m-0">
-                <li class="swiper-slide h-auto">
-                  <figure class="h-full flex flex-col rounded-2xl bg-white border border-neutral-200 shadow-sm p-7 m-0">
-                    <div class="flex gap-0.5 text-amber-400 mb-5" role="img" aria-label="Рейтинг 5 з 5 зірок">
-                      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path d="M9.05 2.93c.3-.92 1.6-.92 1.9 0l1.28 3.95a1 1 0 0 0 .95.69h4.15c.97 0 1.37 1.24.59 1.81l-3.36 2.44a1 1 0 0 0-.36 1.12l1.28 3.95c.3.92-.75 1.69-1.54 1.12l-3.36-2.44a1 1 0 0 0-1.18 0l-3.36 2.44c-.79.57-1.84-.2-1.54-1.12l1.28-3.95a1 1 0 0 0-.36-1.12L2.08 9.38c-.78-.57-.38-1.81.6-1.81h4.14a1 1 0 0 0 .95-.69l1.28-3.95Z"/></svg>
-                      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path d="M9.05 2.93c.3-.92 1.6-.92 1.9 0l1.28 3.95a1 1 0 0 0 .95.69h4.15c.97 0 1.37 1.24.59 1.81l-3.36 2.44a1 1 0 0 0-.36 1.12l1.28 3.95c.3.92-.75 1.69-1.54 1.12l-3.36-2.44a1 1 0 0 0-1.18 0l-3.36 2.44c-.79.57-1.84-.2-1.54-1.12l1.28-3.95a1 1 0 0 0-.36-1.12L2.08 9.38c-.78-.57-.38-1.81.6-1.81h4.14a1 1 0 0 0 .95-.69l1.28-3.95Z"/></svg>
-                      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path d="M9.05 2.93c.3-.92 1.6-.92 1.9 0l1.28 3.95a1 1 0 0 0 .95.69h4.15c.97 0 1.37 1.24.59 1.81l-3.36 2.44a1 1 0 0 0-.36 1.12l1.28 3.95c.3.92-.75 1.69-1.54 1.12l-3.36-2.44a1 1 0 0 0-1.18 0l-3.36 2.44c-.79.57-1.84-.2-1.54-1.12l1.28-3.95a1 1 0 0 0-.36-1.12L2.08 9.38c-.78-.57-.38-1.81.6-1.81h4.14a1 1 0 0 0 .95-.69l1.28-3.95Z"/></svg>
-                      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path d="M9.05 2.93c.3-.92 1.6-.92 1.9 0l1.28 3.95a1 1 0 0 0 .95.69h4.15c.97 0 1.37 1.24.59 1.81l-3.36 2.44a1 1 0 0 0-.36 1.12l1.28 3.95c.3.92-.75 1.69-1.54 1.12l-3.36-2.44a1 1 0 0 0-1.18 0l-3.36 2.44c-.79.57-1.84-.2-1.54-1.12l1.28-3.95a1 1 0 0 0-.36-1.12L2.08 9.38c-.78-.57-.38-1.81.6-1.81h4.14a1 1 0 0 0 .95-.69l1.28-3.95Z"/></svg>
-                      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path d="M9.05 2.93c.3-.92 1.6-.92 1.9 0l1.28 3.95a1 1 0 0 0 .95.69h4.15c.97 0 1.37 1.24.59 1.81l-3.36 2.44a1 1 0 0 0-.36 1.12l1.28 3.95c.3.92-.75 1.69-1.54 1.12l-3.36-2.44a1 1 0 0 0-1.18 0l-3.36 2.44c-.79.57-1.84-.2-1.54-1.12l1.28-3.95a1 1 0 0 0-.36-1.12L2.08 9.38c-.78-.57-.38-1.81.6-1.81h4.14a1 1 0 0 0 .95-.69l1.28-3.95Z"/></svg>
-                    </div>
-                    <blockquote class="text-neutral-700 leading-relaxed grow m-0">
-                      «Орендував велосипед за дві хвилини прямо з телефону — уже за півгодини катався набережною. Велосипед чистий, гальма і швидкості працюють ідеально. Тепер це мій щоденний спосіб дістатися на роботу.»
-                    </blockquote>
-                    <figcaption class="mt-6 flex items-center gap-4">
-                      <img
-                        src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=96&h=96&q=80"
-                        alt="Фото Олексія Ковальчука"
-                        width="48" height="48" loading="lazy" decoding="async"
-                        class="w-12 h-12 rounded-full object-cover ring-2 ring-emerald-100"
-                      />
-                      <div>
-                        <p class="font-semibold text-neutral-900 m-0">Олексій Ковальчук</p>
-                        <p class="text-sm text-neutral-500 m-0">Постійний клієнт, 2 роки з BikeDash</p>
-                      </div>
-                    </figcaption>
-                  </figure>
-                </li>
-
-                <li class="swiper-slide h-auto">
-                  <figure class="h-full flex flex-col rounded-2xl bg-white border border-neutral-200 shadow-sm p-7 m-0">
-                    <div class="flex gap-0.5 text-amber-400 mb-5" role="img" aria-label="Рейтинг 5 з 5 зірок">
-                      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path d="M9.05 2.93c.3-.92 1.6-.92 1.9 0l1.28 3.95a1 1 0 0 0 .95.69h4.15c.97 0 1.37 1.24.59 1.81l-3.36 2.44a1 1 0 0 0-.36 1.12l1.28 3.95c.3.92-.75 1.69-1.54 1.12l-3.36-2.44a1 1 0 0 0-1.18 0l-3.36 2.44c-.79.57-1.84-.2-1.54-1.12l1.28-3.95a1 1 0 0 0-.36-1.12L2.08 9.38c-.78-.57-.38-1.81.6-1.81h4.14a1 1 0 0 0 .95-.69l1.28-3.95Z"/></svg>
-                      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path d="M9.05 2.93c.3-.92 1.6-.92 1.9 0l1.28 3.95a1 1 0 0 0 .95.69h4.15c.97 0 1.37 1.24.59 1.81l-3.36 2.44a1 1 0 0 0-.36 1.12l1.28 3.95c.3.92-.75 1.69-1.54 1.12l-3.36-2.44a1 1 0 0 0-1.18 0l-3.36 2.44c-.79.57-1.84-.2-1.54-1.12l1.28-3.95a1 1 0 0 0-.36-1.12L2.08 9.38c-.78-.57-.38-1.81.6-1.81h4.14a1 1 0 0 0 .95-.69l1.28-3.95Z"/></svg>
-                      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path d="M9.05 2.93c.3-.92 1.6-.92 1.9 0l1.28 3.95a1 1 0 0 0 .95.69h4.15c.97 0 1.37 1.24.59 1.81l-3.36 2.44a1 1 0 0 0-.36 1.12l1.28 3.95c.3.92-.75 1.69-1.54 1.12l-3.36-2.44a1 1 0 0 0-1.18 0l-3.36 2.44c-.79.57-1.84-.2-1.54-1.12l1.28-3.95a1 1 0 0 0-.36-1.12L2.08 9.38c-.78-.57-.38-1.81.6-1.81h4.14a1 1 0 0 0 .95-.69l1.28-3.95Z"/></svg>
-                      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path d="M9.05 2.93c.3-.92 1.6-.92 1.9 0l1.28 3.95a1 1 0 0 0 .95.69h4.15c.97 0 1.37 1.24.59 1.81l-3.36 2.44a1 1 0 0 0-.36 1.12l1.28 3.95c.3.92-.75 1.69-1.54 1.12l-3.36-2.44a1 1 0 0 0-1.18 0l-3.36 2.44c-.79.57-1.84-.2-1.54-1.12l1.28-3.95a1 1 0 0 0-.36-1.12L2.08 9.38c-.78-.57-.38-1.81.6-1.81h4.14a1 1 0 0 0 .95-.69l1.28-3.95Z"/></svg>
-                      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path d="M9.05 2.93c.3-.92 1.6-.92 1.9 0l1.28 3.95a1 1 0 0 0 .95.69h4.15c.97 0 1.37 1.24.59 1.81l-3.36 2.44a1 1 0 0 0-.36 1.12l1.28 3.95c.3.92-.75 1.69-1.54 1.12l-3.36-2.44a1 1 0 0 0-1.18 0l-3.36 2.44c-.79.57-1.84-.2-1.54-1.12l1.28-3.95a1 1 0 0 0-.36-1.12L2.08 9.38c-.78-.57-.38-1.81.6-1.81h4.14a1 1 0 0 0 .95-.69l1.28-3.95Z"/></svg>
-                    </div>
-                    <blockquote class="text-neutral-700 leading-relaxed grow m-0">
-                      «Бронювала електровелосипед на вихідні для поїздки за місто. Дуже зручна станція видачі, усе зрозуміло, а на місці чекав справний, доглянутий велосипед. Дуже дякую за сервіс!»
-                    </blockquote>
-                    <figcaption class="mt-6 flex items-center gap-4">
-                      <img
-                        src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=96&h=96&q=80"
-                        alt="Фото Марини Шевченко"
-                        width="48" height="48" loading="lazy" decoding="async"
-                        class="w-12 h-12 rounded-full object-cover ring-2 ring-emerald-100"
-                      />
-                      <div>
-                        <p class="font-semibold text-neutral-900 m-0">Марина Шевченко</p>
-                        <p class="text-sm text-neutral-500 m-0">Подорожуємо з BikeDash щовихідних</p>
-                      </div>
-                    </figcaption>
-                  </figure>
-                </li>
-
-                <li class="swiper-slide h-auto">
-                  <figure class="h-full flex flex-col rounded-2xl bg-white border border-neutral-200 shadow-sm p-7 m-0">
-                    <div class="flex gap-0.5 text-amber-400 mb-5" role="img" aria-label="Рейтинг 5 з 5 зірок">
-                      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path d="M9.05 2.93c.3-.92 1.6-.92 1.9 0l1.28 3.95a1 1 0 0 0 .95.69h4.15c.97 0 1.37 1.24.59 1.81l-3.36 2.44a1 1 0 0 0-.36 1.12l1.28 3.95c.3.92-.75 1.69-1.54 1.12l-3.36-2.44a1 1 0 0 0-1.18 0l-3.36 2.44c-.79.57-1.84-.2-1.54-1.12l1.28-3.95a1 1 0 0 0-.36-1.12L2.08 9.38c-.78-.57-.38-1.81.6-1.81h4.14a1 1 0 0 0 .95-.69l1.28-3.95Z"/></svg>
-                      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path d="M9.05 2.93c.3-.92 1.6-.92 1.9 0l1.28 3.95a1 1 0 0 0 .95.69h4.15c.97 0 1.37 1.24.59 1.81l-3.36 2.44a1 1 0 0 0-.36 1.12l1.28 3.95c.3.92-.75 1.69-1.54 1.12l-3.36-2.44a1 1 0 0 0-1.18 0l-3.36 2.44c-.79.57-1.84-.2-1.54-1.12l1.28-3.95a1 1 0 0 0-.36-1.12L2.08 9.38c-.78-.57-.38-1.81.6-1.81h4.14a1 1 0 0 0 .95-.69l1.28-3.95Z"/></svg>
-                      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path d="M9.05 2.93c.3-.92 1.6-.92 1.9 0l1.28 3.95a1 1 0 0 0 .95.69h4.15c.97 0 1.37 1.24.59 1.81l-3.36 2.44a1 1 0 0 0-.36 1.12l1.28 3.95c.3.92-.75 1.69-1.54 1.12l-3.36-2.44a1 1 0 0 0-1.18 0l-3.36 2.44c-.79.57-1.84-.2-1.54-1.12l1.28-3.95a1 1 0 0 0-.36-1.12L2.08 9.38c-.78-.57-.38-1.81.6-1.81h4.14a1 1 0 0 0 .95-.69l1.28-3.95Z"/></svg>
-                      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path d="M9.05 2.93c.3-.92 1.6-.92 1.9 0l1.28 3.95a1 1 0 0 0 .95.69h4.15c.97 0 1.37 1.24.59 1.81l-3.36 2.44a1 1 0 0 0-.36 1.12l1.28 3.95c.3.92-.75 1.69-1.54 1.12l-3.36-2.44a1 1 0 0 0-1.18 0l-3.36 2.44c-.79.57-1.84-.2-1.54-1.12l1.28-3.95a1 1 0 0 0-.36-1.12L2.08 9.38c-.78-.57-.38-1.81.6-1.81h4.14a1 1 0 0 0 .95-.69l1.28-3.95Z"/></svg>
-                      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path d="M9.05 2.93c.3-.92 1.6-.92 1.9 0l1.28 3.95a1 1 0 0 0 .95.69h4.15c.97 0 1.37 1.24.59 1.81l-3.36 2.44a1 1 0 0 0-.36 1.12l1.28 3.95c.3.92-.75 1.69-1.54 1.12l-3.36-2.44a1 1 0 0 0-1.18 0l-3.36 2.44c-.79.57-1.84-.2-1.54-1.12l1.28-3.95a1 1 0 0 0-.36-1.12L2.08 9.38c-.78-.57-.38-1.81.6-1.81h4.14a1 1 0 0 0 .95-.69l1.28-3.95Z"/></svg>
-                    </div>
-                    <blockquote class="text-neutral-700 leading-relaxed grow m-0">
-                      «Користуюся прокатом, щоб їздити на роботу — економлю майже годину в пробках щодня. Велосипеди завжди обкатані, а підтримка відповідає за кілька хвилин. Рекомендую всім!»
-                    </blockquote>
-                    <figcaption class="mt-6 flex items-center gap-4">
-                      <img
-                        src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=96&h=96&q=80"
-                        alt="Фото Дмитра Бондаренка"
-                        width="48" height="48" loading="lazy" decoding="async"
-                        class="w-12 h-12 rounded-full object-cover ring-2 ring-emerald-100"
-                      />
-                      <div>
-                        <p class="font-semibold text-neutral-900 m-0">Дмитро Бондаренко</p>
-                        <p class="text-sm text-neutral-500 m-0">Абонемент «Місячний», рік із нами</p>
-                      </div>
-                    </figcaption>
-                  </figure>
-                </li>
-
-                <li class="swiper-slide h-auto">
-                  <figure class="h-full flex flex-col rounded-2xl bg-white border border-neutral-200 shadow-sm p-7 m-0">
-                    <div class="flex gap-0.5 text-amber-400 mb-5" role="img" aria-label="Рейтинг 5 з 5 зірок">
-                      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path d="M9.05 2.93c.3-.92 1.6-.92 1.9 0l1.28 3.95a1 1 0 0 0 .95.69h4.15c.97 0 1.37 1.24.59 1.81l-3.36 2.44a1 1 0 0 0-.36 1.12l1.28 3.95c.3.92-.75 1.69-1.54 1.12l-3.36-2.44a1 1 0 0 0-1.18 0l-3.36 2.44c-.79.57-1.84-.2-1.54-1.12l1.28-3.95a1 1 0 0 0-.36-1.12L2.08 9.38c-.78-.57-.38-1.81.6-1.81h4.14a1 1 0 0 0 .95-.69l1.28-3.95Z"/></svg>
-                      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path d="M9.05 2.93c.3-.92 1.6-.92 1.9 0l1.28 3.95a1 1 0 0 0 .95.69h4.15c.97 0 1.37 1.24.59 1.81l-3.36 2.44a1 1 0 0 0-.36 1.12l1.28 3.95c.3.92-.75 1.69-1.54 1.12l-3.36-2.44a1 1 0 0 0-1.18 0l-3.36 2.44c-.79.57-1.84-.2-1.54-1.12l1.28-3.95a1 1 0 0 0-.36-1.12L2.08 9.38c-.78-.57-.38-1.81.6-1.81h4.14a1 1 0 0 0 .95-.69l1.28-3.95Z"/></svg>
-                      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path d="M9.05 2.93c.3-.92 1.6-.92 1.9 0l1.28 3.95a1 1 0 0 0 .95.69h4.15c.97 0 1.37 1.24.59 1.81l-3.36 2.44a1 1 0 0 0-.36 1.12l1.28 3.95c.3.92-.75 1.69-1.54 1.12l-3.36-2.44a1 1 0 0 0-1.18 0l-3.36 2.44c-.79.57-1.84-.2-1.54-1.12l1.28-3.95a1 1 0 0 0-.36-1.12L2.08 9.38c-.78-.57-.38-1.81.6-1.81h4.14a1 1 0 0 0 .95-.69l1.28-3.95Z"/></svg>
-                      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path d="M9.05 2.93c.3-.92 1.6-.92 1.9 0l1.28 3.95a1 1 0 0 0 .95.69h4.15c.97 0 1.37 1.24.59 1.81l-3.36 2.44a1 1 0 0 0-.36 1.12l1.28 3.95c.3.92-.75 1.69-1.54 1.12l-3.36-2.44a1 1 0 0 0-1.18 0l-3.36 2.44c-.79.57-1.84-.2-1.54-1.12l1.28-3.95a1 1 0 0 0-.36-1.12L2.08 9.38c-.78-.57-.38-1.81.6-1.81h4.14a1 1 0 0 0 .95-.69l1.28-3.95Z"/></svg>
-                      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path d="M9.05 2.93c.3-.92 1.6-.92 1.9 0l1.28 3.95a1 1 0 0 0 .95.69h4.15c.97 0 1.37 1.24.59 1.81l-3.36 2.44a1 1 0 0 0-.36 1.12l1.28 3.95c.3.92-.75 1.69-1.54 1.12l-3.36-2.44a1 1 0 0 0-1.18 0l-3.36 2.44c-.79.57-1.84-.2-1.54-1.12l1.28-3.95a1 1 0 0 0-.36-1.12L2.08 9.38c-.78-.57-.38-1.81.6-1.81h4.14a1 1 0 0 0 .95-.69l1.28-3.95Z"/></svg>
-                    </div>
-                    <blockquote class="text-neutral-700 leading-relaxed grow m-0">
-                      «Замовляла дитячий велосипед і дитяче крісло — усе видали швидко, із шоломом у комплекті. Дружній персонал, чесні ціни й жодних прихованих платежів. Тепер катаємо всією родиною!»
-                    </blockquote>
-                    <figcaption class="mt-6 flex items-center gap-4">
-                      <img
-                        src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=96&h=96&q=80"
-                        alt="Фото Світлани Гриценко"
-                        width="48" height="48" loading="lazy" decoding="async"
-                        class="w-12 h-12 rounded-full object-cover ring-2 ring-emerald-100"
-                      />
-                      <div>
-                        <p class="font-semibold text-neutral-900 m-0">Світлана Гриценко</p>
-                        <p class="text-sm text-neutral-500 m-0">Сімейний прокат, клієнтка з 2024</p>
-                      </div>
-                    </figcaption>
-                  </figure>
-                </li>
-
-                <li class="swiper-slide h-auto">
-                  <figure class="h-full flex flex-col rounded-2xl bg-white border border-neutral-200 shadow-sm p-7 m-0">
-                    <div class="flex gap-0.5 text-amber-400 mb-5" role="img" aria-label="Рейтинг 5 з 5 зірок">
-                      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path d="M9.05 2.93c.3-.92 1.6-.92 1.9 0l1.28 3.95a1 1 0 0 0 .95.69h4.15c.97 0 1.37 1.24.59 1.81l-3.36 2.44a1 1 0 0 0-.36 1.12l1.28 3.95c.3.92-.75 1.69-1.54 1.12l-3.36-2.44a1 1 0 0 0-1.18 0l-3.36 2.44c-.79.57-1.84-.2-1.54-1.12l1.28-3.95a1 1 0 0 0-.36-1.12L2.08 9.38c-.78-.57-.38-1.81.6-1.81h4.14a1 1 0 0 0 .95-.69l1.28-3.95Z"/></svg>
-                      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path d="M9.05 2.93c.3-.92 1.6-.92 1.9 0l1.28 3.95a1 1 0 0 0 .95.69h4.15c.97 0 1.37 1.24.59 1.81l-3.36 2.44a1 1 0 0 0-.36 1.12l1.28 3.95c.3.92-.75 1.69-1.54 1.12l-3.36-2.44a1 1 0 0 0-1.18 0l-3.36 2.44c-.79.57-1.84-.2-1.54-1.12l1.28-3.95a1 1 0 0 0-.36-1.12L2.08 9.38c-.78-.57-.38-1.81.6-1.81h4.14a1 1 0 0 0 .95-.69l1.28-3.95Z"/></svg>
-                      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path d="M9.05 2.93c.3-.92 1.6-.92 1.9 0l1.28 3.95a1 1 0 0 0 .95.69h4.15c.97 0 1.37 1.24.59 1.81l-3.36 2.44a1 1 0 0 0-.36 1.12l1.28 3.95c.3.92-.75 1.69-1.54 1.12l-3.36-2.44a1 1 0 0 0-1.18 0l-3.36 2.44c-.79.57-1.84-.2-1.54-1.12l1.28-3.95a1 1 0 0 0-.36-1.12L2.08 9.38c-.78-.57-.38-1.81.6-1.81h4.14a1 1 0 0 0 .95-.69l1.28-3.95Z"/></svg>
-                      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path d="M9.05 2.93c.3-.92 1.6-.92 1.9 0l1.28 3.95a1 1 0 0 0 .95.69h4.15c.97 0 1.37 1.24.59 1.81l-3.36 2.44a1 1 0 0 0-.36 1.12l1.28 3.95c.3.92-.75 1.69-1.54 1.12l-3.36-2.44a1 1 0 0 0-1.18 0l-3.36 2.44c-.79.57-1.84-.2-1.54-1.12l1.28-3.95a1 1 0 0 0-.36-1.12L2.08 9.38c-.78-.57-.38-1.81.6-1.81h4.14a1 1 0 0 0 .95-.69l1.28-3.95Z"/></svg>
-                      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path d="M9.05 2.93c.3-.92 1.6-.92 1.9 0l1.28 3.95a1 1 0 0 0 .95.69h4.15c.97 0 1.37 1.24.59 1.81l-3.36 2.44a1 1 0 0 0-.36 1.12l1.28 3.95c.3.92-.75 1.69-1.54 1.12l-3.36-2.44a1 1 0 0 0-1.18 0l-3.36 2.44c-.79.57-1.84-.2-1.54-1.12l1.28-3.95a1 1 0 0 0-.36-1.12L2.08 9.38c-.78-.57-.38-1.81.6-1.81h4.14a1 1 0 0 0 .95-.69l1.28-3.95Z"/></svg>
-                    </div>
-                    <blockquote class="text-neutral-700 leading-relaxed grow m-0">
-                      «Швидкий старт, докладна інструкція і чудовий маршрут у застосунку. Прокотив 40 км за день — велосипед жодного разу не підвів. Це найкращий прокат, яким я користувався.»
-                    </blockquote>
-                    <figcaption class="mt-6 flex items-center gap-4">
-                      <img
-                        src="https://images.unsplash.com/photo-1568602471122-7832951cc4c5?auto=format&fit=crop&w=96&h=96&q=80"
-                        alt="Фото Андрія Ткаченка"
-                        width="48" height="48" loading="lazy" decoding="async"
-                        class="w-12 h-12 rounded-full object-cover ring-2 ring-emerald-100"
-                      />
-                      <div>
-                        <p class="font-semibold text-neutral-900 m-0">Андрій Ткаченко</p>
-                        <p class="text-sm text-neutral-500 m-0">Турист, гість міста</p>
-                      </div>
-                    </figcaption>
-                  </figure>
-                </li>
+              <!-- Відгуки рендеряться з data.json (js/main.js → renderReviews); Swiper ініціалізується після рендеру -->
+              <ul class="swiper-wrapper list-none p-0 m-0" id="reviews-list" aria-busy="true">
+                <li class="swiper-slide h-auto" aria-hidden="true"><div class="skeleton-review"></div></li>
+                <li class="swiper-slide h-auto" aria-hidden="true"><div class="skeleton-review"></div></li>
+                <li class="swiper-slide h-auto" aria-hidden="true"><div class="skeleton-review"></div></li>
               </ul>
 
               <div class="swiper-pagination !static !mt-8" aria-hidden="false"></div>
+              <div class="data-error" id="reviews-error" role="alert" hidden>
+                <p class="data-error__text" data-error-text>Не вдалося завантажити відгуки.</p>
+                <button type="button" class="btn btn-outline data-error__retry" data-retry>Спробувати ще</button>
+              </div>
             </div>
 
             <button
               type="button"
-              class="reviews-prev absolute left-0 top-1/2 -translate-y-1/2 z-10 hidden md:flex w-11 h-11 items-center justify-center rounded-full bg-white border border-neutral-200 shadow-md text-neutral-600 hover:text-emerald-700 hover:border-emerald-300 hover:shadow-lg transition-all cursor-pointer"
+              class="reviews-prev absolute left-0 top-1/2 -translate-y-1/2 z-10 hidden md:flex w-11 h-11 items-center justify-center rounded-full bg-white border border-neutral-200 shadow-md text-neutral-600 hover:text-emerald-700 hover:border-emerald-300 hover:shadow-lg transition-all cursor-pointer dark:bg-[#181C19] dark:border-[#2C332D] dark:text-[#A3ACA3] dark:hover:text-emerald-400 dark:hover:border-emerald-700"
               aria-label="Попередній відгук"
             >
               <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
@@ -802,7 +671,7 @@
             </button>
             <button
               type="button"
-              class="reviews-next absolute right-0 top-1/2 -translate-y-1/2 z-10 hidden md:flex w-11 h-11 items-center justify-center rounded-full bg-white border border-neutral-200 shadow-md text-neutral-600 hover:text-emerald-700 hover:border-emerald-300 hover:shadow-lg transition-all cursor-pointer"
+              class="reviews-next absolute right-0 top-1/2 -translate-y-1/2 z-10 hidden md:flex w-11 h-11 items-center justify-center rounded-full bg-white border border-neutral-200 shadow-md text-neutral-600 hover:text-emerald-700 hover:border-emerald-300 hover:shadow-lg transition-all cursor-pointer dark:bg-[#181C19] dark:border-[#2C332D] dark:text-[#A3ACA3] dark:hover:text-emerald-400 dark:hover:border-emerald-700"
               aria-label="Наступний відгук"
             >
               <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
@@ -813,68 +682,80 @@
         </div>
       </section>
 
-      <section class="py-14 sm:py-20 bg-white border-t border-neutral-200" aria-labelledby="gallery-title">
+      <section class="py-14 sm:py-20 bg-white border-t border-neutral-200 dark:bg-[#181C19] dark:border-[#2C332D]" aria-labelledby="gallery-title">
         <div class="mx-auto max-w-6xl px-4">
           <div class="text-center max-w-2xl mx-auto mb-10 sm:mb-14">
             <p class="label mb-3">Галерея</p>
-            <h2 id="gallery-title" class="text-3xl sm:text-4xl font-extrabold tracking-tight text-neutral-900 leading-tight">
+            <h2 id="gallery-title" class="text-3xl sm:text-4xl font-extrabold tracking-tight text-neutral-900 leading-tight dark:text-[#E8EFE8]">
               Наші велосипеди в руках
             </h2>
-            <p class="mt-4 text-neutral-600 leading-relaxed">
+            <p class="mt-4 text-neutral-600 leading-relaxed dark:text-[#A3ACA3]">
               Подивіться, як виглядає прокат BikeDash наживо. Натисніть на фото, щоб відкрити його на весь екран.
             </p>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             <a
-              href="https://images.unsplash.com/photo-1485965120184-e220f721d03e?auto=format&fit=crop&w=1600&q=80"
+              href="assets/images/gallery/bike1.webp"
               data-fancybox="bike-gallery"
               data-caption="Міський велосипед BikeDash Cruiser — ідеальний для прогулянок набережною"
-              class="group relative block overflow-hidden rounded-2xl border border-neutral-200 shadow-sm focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:ring-offset-2"
+              class="group relative [display:block] overflow-hidden rounded-2xl border border-neutral-200 shadow-sm focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:ring-offset-2 dark:border-[#2C332D]"
               aria-label="BikeDash Cruiser — міський: відкрити фото"
             >
-              <img
-                src="https://images.unsplash.com/photo-1485965120184-e220f721d03e?auto=format&fit=crop&w=800&h=600&q=80"
-                alt="Міський велосипед BikeDash Cruiser на набережній"
-                width="800" height="600" loading="lazy" decoding="async"
-                class="w-full h-64 object-cover transition-transform duration-500 group-hover:scale-105"
-              />
+              <picture class="[display:block]">
+                <source type="image/avif" srcset="assets/images/gallery/bike1-400.avif 400w, assets/images/gallery/bike1-800.avif 800w" sizes="(min-width: 1024px) 370px, (min-width: 640px) calc(50vw - 40px), calc(100vw - 32px)">
+                <img
+                  src="assets/images/gallery/bike1-800.webp"
+                  srcset="assets/images/gallery/bike1-400.webp 400w, assets/images/gallery/bike1-800.webp 800w"
+                  sizes="(min-width: 1024px) 370px, (min-width: 640px) calc(50vw - 40px), calc(100vw - 32px)"
+                  alt="Темно-синій міський велосипед BikeDash Cruiser з плетеним кошиком і шкіряним сідлом"
+                  width="800" height="597" loading="lazy" decoding="async"
+                  class="w-full h-64 object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+              </picture>
               <span class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-neutral-900/80 to-transparent p-4 text-sm font-medium text-white">
                 BikeDash Cruiser — міський
               </span>
             </a>
 
             <a
-              href="https://images.unsplash.com/photo-1571068316344-75bc76f77890?auto=format&fit=crop&w=1600&q=80"
+              href="assets/images/gallery/bike2.webp"
               data-fancybox="bike-gallery"
               data-caption="Електровелосипед BikeDash Volt — до 80 км ходу на одному заряді"
-              class="group relative block overflow-hidden rounded-2xl border border-neutral-200 shadow-sm focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:ring-offset-2"
+              class="group relative [display:block] overflow-hidden rounded-2xl border border-neutral-200 shadow-sm focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:ring-offset-2 dark:border-[#2C332D]"
               aria-label="BikeDash Volt — електро: відкрити фото"
             >
-              <img
-                src="https://images.unsplash.com/photo-1571068316344-75bc76f77890?auto=format&fit=crop&w=800&h=600&q=80"
-                alt="Електровелосипед BikeDash Volt"
-                width="800" height="600" loading="lazy" decoding="async"
-                class="w-full h-64 object-cover transition-transform duration-500 group-hover:scale-105"
-              />
+              <picture class="[display:block]">
+                <source type="image/avif" srcset="assets/images/gallery/bike2-400.avif 400w, assets/images/gallery/bike2-800.avif 800w" sizes="(min-width: 1024px) 370px, (min-width: 640px) calc(50vw - 40px), calc(100vw - 32px)">
+                <img
+                  src="assets/images/gallery/bike2-800.webp"
+                  srcset="assets/images/gallery/bike2-400.webp 400w, assets/images/gallery/bike2-800.webp 800w"
+                  sizes="(min-width: 1024px) 370px, (min-width: 640px) calc(50vw - 40px), calc(100vw - 32px)"
+                  alt="Сірий електровелосипед BikeDash Volt з батареєю в рамі та дисковими гальмами"
+                  width="800" height="597" loading="lazy" decoding="async"
+                  class="w-full h-64 object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+              </picture>
               <span class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-neutral-900/80 to-transparent p-4 text-sm font-medium text-white">
                 BikeDash Volt — електро
               </span>
             </a>
 
             <a
-              href="assets/images/trail-bike.webp"
+              href="assets/images/gallery/bike3.webp"
               data-fancybox="bike-gallery"
               data-caption="Гірський велосипед BikeDash Trail — для виїздів за місто"
-              class="group relative block overflow-hidden rounded-2xl border border-neutral-200 shadow-sm focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:ring-offset-2"
+              class="group relative [display:block] overflow-hidden rounded-2xl border border-neutral-200 shadow-sm focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:ring-offset-2 dark:border-[#2C332D]"
               aria-label="BikeDash Trail — гірський: відкрити фото"
             >
-              <picture>
-                <source srcset="assets/images/trail-bike.avif" type="image/avif">
+              <picture class="[display:block]">
+                <source type="image/avif" srcset="assets/images/gallery/bike3-400.avif 400w, assets/images/gallery/bike3-800.avif 800w" sizes="(min-width: 1024px) 370px, (min-width: 640px) calc(50vw - 40px), calc(100vw - 32px)">
                 <img
-                  src="assets/images/trail-bike.webp"
-                  alt="Гірський велосипед BikeDash Trail на стежці"
-                  width="516" height="387" loading="lazy" decoding="async"
+                  src="assets/images/gallery/bike3-800.webp"
+                  srcset="assets/images/gallery/bike3-400.webp 400w, assets/images/gallery/bike3-800.webp 800w"
+                  sizes="(min-width: 1024px) 370px, (min-width: 640px) calc(50vw - 40px), calc(100vw - 32px)"
+                  alt="Зелений гірський велосипед BikeDash Trail з амортизаційною вилкою та позашляховими шинами"
+                  width="800" height="597" loading="lazy" decoding="async"
                   class="w-full h-64 object-cover transition-transform duration-500 group-hover:scale-105"
                 />
               </picture>
@@ -887,35 +768,59 @@
       </section>
 
 
-      <!-- Секція локацій з новим стандартом тегу <search> та <figure> для мапи -->
+      <!-- Секція локацій: список станцій і <figure> з мапою -->
       <section class="block block-dark" id="stations" aria-labelledby="stations-title">
         <div class="container">
           <p class="label">GPS-локації · живий статус хабів</p>
           <h2 class="title-l" id="stations-title">Станції прокату в реальному часі</h2>
           
-          <search class="search-box">
-            <form role="search">
-              <input type="search" class="input" placeholder="Шукати станцію чи адресу у Львові…" aria-label="Пошук станції чи адреси у Львові">
-            </form>
-          </search>
+
+          <div class="station-list" id="station-list" role="group" aria-label="Станції прокату у Львові">
+            <button
+              type="button"
+              class="station-pill is-active"
+              aria-pressed="true"
+              data-station-name="Площа Ринок (Хаб #1)"
+              data-station-address="вул. Сербська, 2 · 120 м від вас"
+              data-station-bikes="Вільні велосипеди: 8 (4 Turbo, 4 City)"
+              data-station-map="https://maps.google.com/maps?q=Львів,+Площа+Ринок&t=&z=15&ie=UTF8&iwloc=&output=embed"
+            >
+              <span class="station-pill__title">Площа Ринок (Хаб #1)</span>
+              <span class="station-pill__meta">вул. Сербська, 2 · 8 вільних</span>
+            </button>
+
+            <button
+              type="button"
+              class="station-pill"
+              aria-pressed="false"
+              data-station-name="Оперний театр (Хаб #2)"
+              data-station-address="просп. Свободи, 28 · 450 м від вас"
+              data-station-bikes="Вільні велосипеди: 6 (3 Turbo, 2 City, 1 Trail)"
+              data-station-map="https://maps.google.com/maps?q=Львів,+проспект+Свободи,+28&t=&z=15&ie=UTF8&iwloc=&output=embed"
+            >
+              <span class="station-pill__title">Оперний театр (Хаб #2)</span>
+              <span class="station-pill__meta">просп. Свободи, 28 · 6 вільних</span>
+            </button>
+          </div>
 
           <div class="map-area">
             <figure class="map-embed map-embed--large">
-              <iframe
-                src="https://maps.google.com/maps?q=Львів,+Площа+Ринок&t=&z=15&ie=UTF8&iwloc=&output=embed"
-                title="Інтерактивна мапа станцій прокату BikeDash у Львові"
-                loading="lazy"
-                referrerpolicy="no-referrer-when-downgrade"
-                allowfullscreen>
-              </iframe>
+              <!-- Фасад: мапа Google (сторонні cookie, важкий JS) вантажиться після кліку або вибору станції; js/main.js -->
+              <button type="button" class="map-facade" id="stations-map-facade"
+                data-map-src="https://maps.google.com/maps?q=Львів,+Площа+Ринок&t=&z=15&ie=UTF8&iwloc=&output=embed"
+                data-map-title="Інтерактивна мапа станцій прокату BikeDash у Львові"
+                data-map-id="stations-map-iframe">
+                <svg class="map-facade__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                <span>Показати мапу станцій</span>
+              </button>
               <figcaption class="text-s">Станції прокату BikeDash у Львові. Оберіть станцію на мапі або в списку.</figcaption>
             </figure>
             <aside class="card station-card" aria-labelledby="selected-station-title">
               <p class="text-s">Обрана станція</p>
               <h3 class="title-m" id="selected-station-title">Площа Ринок (Хаб #1)</h3>
-              <p class="text-s">вул. Сербська, 2 · 120 м від вас</p>
-              <p class="text">Вільні велосипеди: 8 (4 Turbo, 4 City)</p>
-              <a class="btn btn-accent transition-[background-color,box-shadow,color] duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#171A18] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F3FBF3] hover:bg-[#A5DC2F] hover:shadow-[0_4px_18px_rgba(184,242,58,0.4)]" href="#booking">Забронювати тут</a>
+              <p class="text-s" id="selected-station-address">вул. Сербська, 2 · 120 м від вас</p>
+              <p class="text" id="selected-station-bikes">Вільні велосипеди: 8 (4 Turbo, 4 City)</p>
+              <a class="btn btn-accent transition-[background-color,box-shadow,color] duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#171A18] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F3FBF3] hover:bg-[#A5DC2F] hover:shadow-[0_4px_18px_rgba(184,242,58,0.4)] dark:focus-visible:ring-[#B8F23A] dark:focus-visible:ring-offset-[#0F1210]" href="#calculator" data-scroll-flash="calculator">Забронювати</a>
             </aside>
           </div>
         </div>
@@ -951,8 +856,8 @@
                 <p class="text">Telegram SOS-бот: <a href="https://t.me/BikeDash_SOS_Bot" rel="noopener noreferrer">@BikeDash_SOS_Bot</a></p>
               </address>
               <form class="sos-form" id="sos-form" aria-label="Форма термінового виклику">
-                <input type="tel" id="sos-phone" class="input" placeholder="+380 (__) ___-__-__" aria-label="Номер телефону для екстреного зв'язку" autocomplete="tel" inputmode="tel" required>
-                <button type="submit" class="btn btn-primary transition-[background-color,box-shadow,color] duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#171A18] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F3FBF3] hover:bg-[#262B28] hover:shadow-[0_8px_24px_rgba(23,26,24,0.10)]">Надіслати термінове повідомлення</button>
+                <input type="tel" id="sos-phone" class="input tabular-nums" placeholder="+380 (__) ___-__-__" aria-label="Номер телефону для екстреного зв'язку" autocomplete="tel" inputmode="tel" maxlength="19" required>
+                <button type="submit" class="btn btn-primary transition-[background-color,box-shadow,color] duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#171A18] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F3FBF3] hover:bg-[#262B28] hover:shadow-[0_8px_24px_rgba(23,26,24,0.10)] dark:focus-visible:ring-[#B8F23A] dark:focus-visible:ring-offset-[#0F1210] dark:hover:bg-white">Надіслати термінове повідомлення</button>
               </form>
               <p class="text-s" id="sos-status" role="status"></p>
             </aside>
@@ -976,9 +881,7 @@
       <!-- Блок 1: Логотип та опис -->
       <div class="flex flex-col gap-4">
         <a href="#home" class="inline-flex items-center gap-3 focus:outline-none focus:ring-2 focus:ring-[#B8F23A] focus:ring-offset-2 focus:ring-offset-[#171A18] rounded-lg p-0.5">
-          <div class="w-9 h-9 bg-[#B8F23A] rounded-lg flex items-center justify-center text-[#171A18] font-bold text-xl" aria-hidden="true">
-            B
-          </div>
+          <img src="assets/icons/logo-mark.svg" alt="" width="66" height="32" class="h-8 w-auto" loading="lazy" decoding="async">
           <span class="text-xl font-bold tracking-tight text-white">Bike<span class="text-[#B8F23A]">Dash</span></span>
         </a>
         <p class="text-gray-300 text-sm leading-relaxed">
@@ -1003,7 +906,7 @@
               <a href="#bikes" class="text-gray-300 hover:text-[#B8F23A] transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-[#B8F23A] focus:ring-offset-2 focus:ring-offset-[#171A18] rounded py-1.5 px-1 flex w-full">Тарифи & Велосипеди</a>
             </li>
             <li>
-              <a href="#how-it-works" class="text-gray-300 hover:text-[#B8F23A] transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-[#B8F23A] focus:ring-offset-2 focus:ring-offset-[#171A18] rounded py-1.5 px-1 flex w-full">Маршрути</a>
+              <a href="#how-it-works" class="text-gray-300 hover:text-[#B8F23A] transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-[#B8F23A] focus:ring-offset-2 focus:ring-offset-[#171A18] rounded py-1.5 px-1 flex w-full">Інструкція</a>
             </li>
           </ul>
         </nav>
@@ -1094,6 +997,76 @@
   </div>
 </footer>
   </div>
+
+  <!-- 2-крокове модальне вікно бронювання (нативний <dialog>: крок 1 — форма, крок 2 — PIN/QR) -->
+  <dialog id="booking-modal" class="booking-dialog" aria-labelledby="booking-modal-title">
+    <div class="booking-dialog__inner">
+      <div class="booking-dialog__header">
+        <h2 class="title-m" id="booking-modal-title">Оформлення оренди</h2>
+        <button type="button" id="booking-modal-close" class="booking-dialog__close" aria-label="Закрити вікно бронювання">
+          <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Крок 1: форма оформлення -->
+      <div id="booking-step-form">
+        <form class="booking-dialog__form" id="booking-form" aria-labelledby="booking-modal-title" novalidate>
+          <!-- Параметри з калькулятора: лише для перегляду, тому це текст, а не поля введення -->
+          <dl class="booking-summary" aria-label="Параметри оренди">
+            <div class="booking-summary__row">
+              <dt class="booking-summary__label">Станція видачі</dt>
+              <dd class="booking-summary__value" id="booking-station">Площа Ринок (Хаб #1)</dd>
+            </div>
+            <div class="booking-summary__row">
+              <dt class="booking-summary__label">Тип велосипеда</dt>
+              <dd class="booking-summary__value" id="booking-bike">E-Bike Turbo</dd>
+            </div>
+            <div class="booking-summary__row">
+              <dt class="booking-summary__label">Тривалість оренди</dt>
+              <dd class="booking-summary__value" id="booking-duration">2 години</dd>
+            </div>
+          </dl>
+          <div class="field">
+            <label class="field-label" for="booking-phone">Номер телефону</label>
+            <input type="tel" id="booking-phone" class="input tabular-nums" placeholder="+380 (__) ___-__-__" autocomplete="tel" inputmode="tel" maxlength="19" aria-describedby="booking-phone-error" required>
+            <p class="booking-dialog__error" id="booking-phone-error" role="alert" hidden></p>
+          </div>
+          <div class="field">
+            <label class="field-label" for="booking-payment">Оплата</label>
+            <input type="text" id="booking-payment" class="input" value="Банківська картка / Apple Pay / Google Pay" readonly>
+          </div>
+
+          <p class="text-s">Погоджуюсь з публічною офертою та страховим полісом</p>
+          <div class="line line-total">
+            <strong>Разом до сплати</strong>
+            <output class="total-price" id="booking-total-price" aria-label="Сума до сплати"><strong>230 ₴</strong></output>
+          </div>
+          <button type="submit" class="btn btn-accent transition-[background-color,box-shadow,color] duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#171A18] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F3FBF3] hover:bg-[#A5DC2F] hover:shadow-[0_4px_18px_rgba(184,242,58,0.4)] dark:focus-visible:ring-[#B8F23A] dark:focus-visible:ring-offset-[#0F1210]">Сплатити та розблокувати</button>
+        </form>
+      </div>
+
+      <!-- Крок 2: підтвердження після оплати (прихований до сабміту) -->
+      <article id="booking-step-confirm" class="booking-dialog__confirm" aria-labelledby="confirmation-title" hidden>
+        <div class="booking-dialog__badge" aria-hidden="true">
+          <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+        </div>
+        <h3 class="title-m" id="confirmation-title" tabindex="-1">Бронювання підтверджено</h3>
+        <p class="text-s" id="booking-confirm-summary"></p>
+        <p class="text mt-4">Ваш PIN-код:</p>
+        <output class="pin" id="booking-pin" aria-label="Ваш персональний PIN-код">0000</output>
+        <figure class="placeholder" role="img" aria-label="QR-код для розблокування смарт-замка">QR-код</figure>
+        <p class="text-s">Введіть PIN на замку або скануйте QR.</p>
+        <div class="booking-dialog__actions">
+          <button type="button" id="booking-done-btn" class="btn btn-accent transition-[background-color,box-shadow,color] duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#171A18] focus-visible:ring-offset-2 hover:bg-[#A5DC2F] hover:shadow-[0_4px_18px_rgba(184,242,58,0.4)] dark:focus-visible:ring-[#B8F23A]">Готово</button>
+          <button type="button" id="booking-new-btn" class="btn btn-outline transition-[background-color,box-shadow,color] duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#171A18] focus-visible:ring-offset-2 hover:bg-[#171A18] hover:text-[#F3FBF3] dark:focus-visible:ring-[#B8F23A] dark:hover:bg-[#E8EFE8] dark:hover:text-[#171A18]">Оформити ще</button>
+        </div>
+      </article>
+    </div>
+  </dialog>
 
   <!-- ЛР12: бібліотеки — локальні копії (vendor/), без блокування розбору сторінки.
        Swiper і Fancybox завантажуються з js/main.js лише тоді, коли користувач дістається

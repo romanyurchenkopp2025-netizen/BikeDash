@@ -2,7 +2,9 @@
  *  Раніше ці налаштування були у вбудованому <script> разом із cdn.tailwindcss.com.
  *  Збірка: npm run build (див. package.json). */
 module.exports = {
-  content: ['./index.html', './js/main.js', './js/widget.js'],
+  // Темна тема вмикається класом .dark на <html> (ставить js/theme.js), а не лише системним налаштуванням
+  darkMode: 'class',
+  content: ['./index.html', './js/main.js', './js/widget.js', './js/theme.js'],
   theme: {
     extend: {
       colors: {

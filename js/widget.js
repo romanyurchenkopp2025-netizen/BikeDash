@@ -23,6 +23,7 @@ document.addEventListener('DOMContentLoaded', () => {
   /* ---------- 1. Елементи DOM ---------- */
   const el = {
     bikeRadios:      form.querySelectorAll('input[name="bike-type"]'),
+    bikeError:       $('bike-error'),
     durationRange:   $('duration-range'),
     durationValue:   $('duration-value'),
     durationUnit:    $('duration-unit'),
@@ -32,6 +33,8 @@ document.addEventListener('DOMContentLoaded', () => {
     bikesIncrease:   $('bikes-increase'),
     routeSelect:     $('route-select'),
     equipment:       form.querySelectorAll('input[name="equipment"]'),
+    hubs:            form.querySelectorAll('input[name="hub"]'),
+    hubError:        $('hub-error'),
     total:           $('summary-total'),
     mobileTotal:     $('mobile-total'),
     discountBadge:   $('discount-badge'),
@@ -46,7 +49,8 @@ document.addEventListener('DOMContentLoaded', () => {
     // Елементи лендингу поза віджетом (можуть бути відсутні — тоді просто пропускаємо)
     bookingBike:     $('booking-bike'),
     bookingDuration: $('booking-duration'),
-    bookingTotal:    $('booking-total-price')
+    bookingTotal:    $('booking-total-price'),
+    bookingStation:  $('booking-station')
   };
 
   /* ---------- 2. Константи бізнес-правил ---------- */
@@ -100,39 +104,62 @@ document.addEventListener('DOMContentLoaded', () => {
   let lastValidHours = clamp(parseStrictInt(el.durationRange?.value) || HOURS_MIN, HOURS_MIN, HOURS_MAX);
   let lastValidCount = clamp(parseStrictInt(el.bikesCount?.value) || COUNT_MIN, COUNT_MIN, COUNT_MAX);
 
+  // Помилки «тип велосипеда / хаб не обрано» показуємо лише після спроби оформити бронювання,
+  // а не одразу при завантаженні сторінки
+  let requiredShown = false;
+
+  // Браузер може відновити стан чекбоксів після «Назад» / оновлення сторінки:
+  // гарантуємо, що за замовчуванням ні тип велосипеда, ні хаб НЕ обрано
+  el.bikeRadios.forEach((input) => { input.checked = false; });
+  el.hubs.forEach((input) => { input.checked = false; });
+
   /* ---------- 5. Помилки ---------- */
   const errors = new Map(); // ключ поля → текст помилки
 
+  // Поле(я) та блок повідомлення для кожного ключа помилки
+  function fieldParts(key) {
+    if (key === 'bike')  return { inputs: [...el.bikeRadios], box: el.bikeError };
+    if (key === 'count') return { inputs: [el.bikesCount], box: el.bikesCountError };
+    if (key === 'hours') return { inputs: [el.durationRange], box: el.durationError };
+    if (key === 'hub')   return { inputs: [...el.hubs], box: el.hubError };
+    return { inputs: [], box: null };
+  }
+
   function setFieldError(key, message) {
     errors.set(key, message);
-    const input = key === 'count' ? el.bikesCount : el.durationRange;
-    const box = key === 'count' ? el.bikesCountError : el.durationError;
+    const { inputs, box } = fieldParts(key);
     if (box) {
       // текст пишемо у <span data-error-text>, щоб не стерти іконку поруч
       const textEl = box.querySelector('[data-error-text]') || box;
       textEl.textContent = message;
       box.hidden = false;
     }
-    if (input) input.setAttribute('aria-invalid', 'true');
+    inputs.forEach((input) => input?.setAttribute('aria-invalid', 'true'));
   }
 
   function clearFieldError(key) {
     errors.delete(key);
-    const input = key === 'count' ? el.bikesCount : el.durationRange;
-    const box = key === 'count' ? el.bikesCountError : el.durationError;
+    const { inputs, box } = fieldParts(key);
     if (box) box.hidden = true;
-    if (input) input.setAttribute('aria-invalid', 'false');
+    inputs.forEach((input) => input?.setAttribute('aria-invalid', 'false'));
   }
 
-  // Поле, до якого веде пункт у загальному блоці помилок
-  const ERROR_FIELDS = { count: 'bikes-count', hours: 'duration-range' };
+  // Поле, до якого веде пункт у загальному блоці помилок.
+  // Для хабу — обраний чекбокс, а якщо нічого не обрано — перший
+  function errorFieldId(key) {
+    if (key === 'hub') {
+      return (form.querySelector('input[name="hub"]:checked') || el.hubs[0])?.id || null;
+    }
+    if (key === 'bike') return el.bikeRadios[0]?.id || null;
+    return { count: 'bikes-count', hours: 'duration-range' }[key] || null;
+  }
 
   function renderErrors() {
     if (!el.errorsBox || !el.errorsList) return;
     el.errorsList.replaceChildren();
     errors.forEach((message, key) => {
       const li = document.createElement('li');
-      const fieldId = ERROR_FIELDS[key];
+      const fieldId = errorFieldId(key);
       const field = fieldId ? $(fieldId) : null;
       if (field) {
         // Пункт-посилання: переводить фокус на поле з помилкою
@@ -196,12 +223,60 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   /* ---------- 7. Зчитування стану форми ---------- */
+  // Обраний тип велосипеда або null (галочку можна зняти). Помилку «не обрано»
+  // показуємо лише після спроби бронювання
   function getBike() {
-    const radio = form.querySelector('input[name="bike-type"]:checked') || el.bikeRadios[0];
+    const input = form.querySelector('input[name="bike-type"]:checked');
+    if (!input) {
+      if (requiredShown) setFieldError('bike', 'Оберіть тип велосипеда.');
+      else clearFieldError('bike');
+      return null;
+    }
+    clearFieldError('bike');
     return {
-      name: radio?.dataset.name || 'Велосипед',
-      rate: toPrice(radio?.dataset.rate)
+      key: input.value,                   // city / ebike / mtb
+      name: input.dataset.name || 'Велосипед',
+      rate: toPrice(input.dataset.rate)
     };
+  }
+
+  // Обраний хаб або null. Якщо через збій позначено кілька — беремо перший
+  function getHub() {
+    const input = form.querySelector('input[name="hub"]:checked');
+    if (!input) return null;
+    return { input, name: input.dataset.name || input.value };
+  }
+
+  // Скільки вільних велосипедів цього типу на хабі; NaN — даних немає (тоді не блокуємо)
+  function hubAvailability(hub, bikeKey) {
+    if (!bikeKey) return NaN;
+    const raw = hub.input.getAttribute(`data-bikes-${bikeKey}`);
+    if (raw === null) return NaN;
+    const n = parseStrictInt(raw);
+    return Number.isNaN(n) ? NaN : Math.max(n, 0);
+  }
+
+  // Перевірка хабу: чи обрано (лише після спроби бронювання) і чи вистачає вільних велосипедів
+  function validateHub(bike, count) {
+    const hub = getHub();
+    if (!hub) {
+      if (requiredShown) setFieldError('hub', 'Оберіть хаб, де заберете велосипед.');
+      else clearFieldError('hub');
+      return null;
+    }
+    if (!bike) {                // без типу велосипеда наявність перевірити неможливо
+      clearFieldError('hub');
+      return hub;
+    }
+    const available = hubAvailability(hub, bike.key);
+    if (available === 0) {
+      setFieldError('hub', `На хабі «${hub.name}» зараз немає вільних ${bike.name}. Оберіть інший хаб або тип велосипеда.`);
+    } else if (!Number.isNaN(available) && count > available) {
+      setFieldError('hub', `На хабі «${hub.name}» вільно лише ${available} × ${bike.name}. Зменште кількість або оберіть інший хаб.`);
+    } else {
+      clearFieldError('hub');
+    }
+    return hub;
   }
 
   function getHours() {
@@ -278,14 +353,20 @@ document.addEventListener('DOMContentLoaded', () => {
     const count = getCount();
     const route = getRoute();
     const equipment = getEquipment();
+    const hub = validateHub(bike, count);
 
-    const result = calculate({ rate: bike.rate, hours, count, equipment, routePrice: route.price });
+    // Без типу велосипеда вартість не рахуємо: підсумок 0 ₴, опції й маршрут у деталізації приховано
+    const result = bike
+      ? calculate({ rate: bike.rate, hours, count, equipment, routePrice: route.price })
+      : { bikeCost: 0, subtotal: 0, hasDiscount: false, discount: 0, total: 0 };
 
     // Тривалість і пресети
     if (el.durationValue) el.durationValue.textContent = String(hours);
     if (el.durationUnit) el.durationUnit.textContent = pluralHours(hours);
     // Скрінрідер оголошує «2 години», а не просто «2»
     el.durationRange?.setAttribute('aria-valuetext', `${hours} ${pluralHours(hours)}`);
+    // Положення для заливки доріжки повзунка (0…1), див. .calc-range у style.css
+    el.durationRange?.style.setProperty('--p', String((hours - HOURS_MIN) / ((HOURS_MAX - HOURS_MIN) || 1)));
     el.presets.forEach((btn) => {
       btn.setAttribute('aria-pressed', String(Number(btn.dataset.hours) === hours));
     });
@@ -295,17 +376,22 @@ document.addEventListener('DOMContentLoaded', () => {
     if (el.bikesIncrease) el.bikesIncrease.disabled = count >= COUNT_MAX;
 
     // Деталізація
-    setRow('bike', true,
-      `${bike.name} · ${hours} год × ${bike.rate} ₴ × ${count}`,
-      formatMoney(result.bikeCost));
+    setRow('hub', true, 'Хаб видачі', hub ? hub.name : 'Не обрано');
+    if (bike) {
+      setRow('bike', true,
+        `${bike.name} · ${hours} год × ${bike.rate} ₴ × ${count}`,
+        formatMoney(result.bikeCost));
+    } else {
+      setRow('bike', true, 'Тип велосипеда не обрано', '—');
+    }
 
     equipment.forEach((item) => {
-      setRow(item.key, item.checked,
+      setRow(item.key, Boolean(bike) && item.checked,
         `${item.name} × ${count}`,
         item.price === 0 ? 'Безкоштовно' : formatMoney(item.price * count));
     });
 
-    setRow('route', route.selected, `Маршрут: ${route.name} (за групу)`, formatMoney(route.price));
+    setRow('route', Boolean(bike) && route.selected, `Маршрут: ${route.name} (за групу)`, formatMoney(route.price));
     setRow('discount', result.hasDiscount, 'Групова знижка −10%', `−${formatMoney(result.discount)}`);
     if (el.discountBadge) el.discountBadge.hidden = !result.hasDiscount;
 
@@ -314,26 +400,29 @@ document.addEventListener('DOMContentLoaded', () => {
     if (el.total) el.total.textContent = totalText;
     if (el.mobileTotal) el.mobileTotal.textContent = totalText;
 
-    syncLanding({ bike, hours, count, totalText });
+    syncLanding({ bike, hours, count, totalText, hub });
     errors.delete('fatal'); // розрахунок пройшов успішно — прибираємо повідомлення про збій
     renderErrors();
   }
 
   /* ---------- 9a. Інтеграція з лендингом ---------- */
   // Передає вибір у форму бронювання та підсвічує картку моделі в каталозі
-  function syncLanding({ bike, hours, count, totalText }) {
-    if (el.bookingBike) {
-      el.bookingBike.value = count > 1 ? `${bike.name} × ${count}` : bike.name;
+  function syncLanding({ bike, hours, count, totalText, hub }) {
+    if (el.bookingStation && hub) {
+      el.bookingStation.textContent = hub.name;
+    }
+    if (el.bookingBike && bike) {
+      el.bookingBike.textContent = count > 1 ? `${bike.name} × ${count}` : bike.name;
     }
     if (el.bookingDuration) {
-      el.bookingDuration.value = `${hours} ${pluralHours(hours)}`;
+      el.bookingDuration.textContent = `${hours} ${pluralHours(hours)}`;
     }
     if (el.bookingTotal) {
       const strong = el.bookingTotal.querySelector('strong');
       (strong || el.bookingTotal).textContent = totalText;
     }
     if (typeof window.syncBikeCards === 'function') {
-      window.syncBikeCards(bike.name);
+      window.syncBikeCards(bike ? bike.name : null);
     }
   }
 
@@ -381,7 +470,13 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   /* ---------- 11. Обробники подій ---------- */
-  el.bikeRadios.forEach((radio) => radio.addEventListener('change', safe(render)));
+  // Тип велосипеда: можна обрати лише один; повторний клік знімає галочку (звичайна поведінка checkbox)
+  el.bikeRadios.forEach((input) => input.addEventListener('change', safe(() => {
+    if (input.checked) {
+      el.bikeRadios.forEach((other) => { if (other !== input) other.checked = false; });
+    }
+    render();
+  })));
 
   el.durationRange?.addEventListener('input', safe(render));
 
@@ -413,6 +508,33 @@ document.addEventListener('DOMContentLoaded', () => {
   el.routeSelect?.addEventListener('change', safe(render));
   el.equipment.forEach((input) => input.addEventListener('change', safe(render)));
 
+  // Хаб: можна обрати лише один; повторний клік знімає галочку (звичайна поведінка checkbox)
+  el.hubs.forEach((input) => input.addEventListener('change', safe(() => {
+    if (input.checked) {
+      el.hubs.forEach((other) => { if (other !== input) other.checked = false; });
+    }
+    render();
+  })));
+
+  // Перевірка перед відкриттям бронювання (викликається з main.js).
+  // true — можна продовжувати; інакше показує помилки й переводить фокус на перше поле з помилкою
+  function validateForBooking() {
+    requiredShown = true;
+    normalizeCount();          // виправляє незавершене введення кількості й перераховує (render)
+    if (errors.size === 0) return true;
+
+    // Фокус — на першу помилку в порядку кроків калькулятора
+    const ORDER = ['bike', 'hours', 'count', 'hub'];
+    const firstKey = ORDER.find((key) => errors.has(key));
+    const fieldId = firstKey ? errorFieldId(firstKey) : null;
+    const field = fieldId ? $(fieldId) : null;
+    const stepId = { bike: 'step-bike', hub: 'step-hub' }[firstKey];
+    const target = (stepId && $(stepId)) || field || el.errorsBox;
+    field?.focus({ preventScroll: true });
+    target?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return false;
+  }
+
   // Enter у полі кількості не повинен перезавантажувати сторінку
   form.addEventListener('submit', safe((event) => {
     event.preventDefault();
@@ -424,5 +546,11 @@ document.addEventListener('DOMContentLoaded', () => {
   safe(initMobileBar)();
 
   // Для ручного тестування в консолі: BikeDashCalculator.calculate({...})
-  window.BikeDashCalculator = { calculate, pluralHours, formatMoney };
+  window.BikeDashCalculator = {
+    calculate, pluralHours, formatMoney,
+    validateForBooking: () => {
+      try { return validateForBooking(); }
+      catch (error) { handleUnexpected(error); return false; }
+    }
+  };
 });
