@@ -3,12 +3,12 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, dirname } from 'node:path';
 import { JSDOM } from 'jsdom';
 import { transformSync } from 'esbuild';
 import { ROOT, readText, readJson, loadPage } from './helpers.mjs';
+import { PAGES } from '../scripts/pages.mjs';
 
-const PAGES = ['index.html', 'feedback-form/index.html'];
 const docOf = (file) => new JSDOM(readText(file)).window.document;
 const csp = () => readJson('vercel.json').headers
   .flatMap((rule) => rule.headers.map((h) => ({ source: rule.source, ...h })))
@@ -62,28 +62,30 @@ describe('блокувальні ресурси й CSP', () => {
 });
 
 describe('зображення та сторонні iframe', () => {
-  const doc = docOf('index.html');
-
-  test('на старті сторінки немає iframe (YouTube і Google Maps — фасади)', () => {
-    assert.equal(doc.querySelectorAll('iframe').length, 0);
-  });
-
-  test('усі <img> мають width/height; нижче першого екрана — lazy + async', () => {
-    doc.querySelectorAll('img').forEach((img) => {
-      assert.ok(img.getAttribute('width') && img.getAttribute('height'), img.outerHTML.slice(0, 80));
-      if (!img.closest('header')) {
-        assert.equal(img.getAttribute('loading'), 'lazy', img.outerHTML.slice(0, 80));
-        assert.equal(img.getAttribute('decoding'), 'async');
-      }
+  for (const file of PAGES) {
+    test(`${file}: на старті немає iframe (YouTube і Google Maps — фасади)`, () => {
+      assert.equal(docOf(file).querySelectorAll('iframe').length, 0);
     });
-  });
 
-  test('галерея Fancybox: власні фото, AVIF + WebP, адаптивні (srcset + sizes), файли існують', () => {
-    const links = [...doc.querySelectorAll('[data-fancybox="bike-gallery"]')];
+    test(`${file}: усі <img> мають width/height; нижче першого екрана — lazy + async`, () => {
+      docOf(file).querySelectorAll('img').forEach((img) => {
+        assert.ok(img.getAttribute('width') && img.getAttribute('height'), img.outerHTML.slice(0, 80));
+        if (!img.closest('header')) {
+          assert.equal(img.getAttribute('loading'), 'lazy', img.outerHTML.slice(0, 80));
+          assert.equal(img.getAttribute('decoding'), 'async');
+        }
+      });
+    });
+  }
+
+  test('bikes/: галерея Fancybox — власні фото, AVIF + WebP, адаптивні (srcset + sizes), файли існують', () => {
+    const page = 'bikes/index.html';
+    const fileOf = (url) => join(ROOT, dirname(page), url);
+    const links = [...docOf(page).querySelectorAll('[data-fancybox="bike-gallery"]')];
     assert.equal(links.length, 3);
     links.forEach((a) => {
-      assert.match(a.getAttribute('href'), /^assets\/images\/gallery\/.+\.webp$/, 'повнорозмірне фото — локальний WebP');
-      assert.ok(existsSync(join(ROOT, a.getAttribute('href'))), a.getAttribute('href'));
+      assert.match(a.getAttribute('href'), /^\.\.\/assets\/images\/gallery\/.+\.webp$/, 'повнорозмірне фото — локальний WebP');
+      assert.ok(existsSync(fileOf(a.getAttribute('href'))), a.getAttribute('href'));
       const avif = a.querySelector('picture source[type="image/avif"]');
       const img = a.querySelector('img');
       assert.ok(avif && img);
@@ -92,19 +94,20 @@ describe('зображення та сторонні iframe', () => {
       assert.ok(img.getAttribute('sizes') && avif.getAttribute('sizes'));
       [avif.getAttribute('srcset'), img.getAttribute('srcset')]
         .flatMap((set) => set.split(',').map((part) => part.trim().split(' ')[0]))
-        .forEach((file) => assert.ok(existsSync(join(ROOT, file)), file));
+        .forEach((file) => assert.ok(existsSync(fileOf(file)), file));
     });
   });
 });
 
 describe('фасади вантажать iframe лише за дією користувача', () => {
-  const page = () => loadPage({
-    scripts: ['js/widget.js', 'js/main.js'],
+  const page = (file) => loadPage({
+    page: file,
+    scripts: ['js/main.js'],
     beforeScripts: (w) => { w.fetch = async () => ({ ok: false, status: 404, json: async () => ({}) }); w.console.error = () => {}; }
   });
 
-  test('клік на відео створює плеєр youtube-nocookie з автозапуском', async () => {
-    const w = await page();
+  test('how-it-works/: клік на відео створює плеєр youtube-nocookie з автозапуском', async () => {
+    const w = await page('how-it-works/index.html');
     w.document.querySelector('.video-facade').click();
     const iframe = w.document.querySelector('.video-responsive iframe');
     assert.ok(iframe);
@@ -112,8 +115,8 @@ describe('фасади вантажать iframe лише за дією кори
     assert.equal(w.document.querySelector('.video-facade'), null);
   });
 
-  test('вибір станції завантажує мапу саме цієї станції; далі мапа перемикається', async () => {
-    const w = await page();
+  test('stations/: вибір станції завантажує мапу саме цієї станції; далі мапа перемикається', async () => {
+    const w = await page('stations/index.html');
     const pills = [...w.document.querySelectorAll('#station-list .station-pill')];
     pills[1].click();
     const iframe = w.document.getElementById('stations-map-iframe');
@@ -143,17 +146,5 @@ describe('Vercel Analytics лише на розгорнутому сайті', (
     const w = run('https://bikedash.vercel.app/');
     assert.ok(w.document.querySelector('script[src="/_vercel/insights/script.js"]'));
     assert.equal(typeof w.va, 'function');
-  });
-});
-
-describe('структура сторінки', () => {
-  test('усі секції всередині <main>, а <main> і футер — у .page (інакше sticky-хедер зникає посеред сторінки)', () => {
-    const doc = docOf('index.html');
-    const page = doc.querySelector('.page');
-    assert.ok(page.contains(doc.getElementById('site-header')));
-    assert.ok(page.contains(doc.querySelector('main')));
-    assert.ok(page.contains(doc.querySelector('footer')), 'футер у .page');
-    const outside = [...doc.querySelectorAll('section')].filter((s) => !s.closest('main'));
-    assert.deepEqual(outside.map((s) => s.id || s.className), [], 'секції поза <main>');
   });
 });

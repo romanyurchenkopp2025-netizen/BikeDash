@@ -102,10 +102,10 @@
     <!-- 2. Навігація (desktop) -->
     <nav class="hidden xl:flex items-center" aria-label="Головна навігація">
       <ul class="flex items-center gap-8 text-[15px]">
-        <li><a href="#bikes" class="nav-link" data-spy="bikes">Велосипеди &amp; Тарифи</a></li>
-        <li><a href="#how-it-works" class="nav-link" data-spy="how-it-works">Інструкція</a></li>
-        <li><a href="#stations" class="nav-link" data-spy="stations">Станції</a></li>
-        <li><a href="#help" class="nav-link" data-spy="help">Допомога</a></li>
+        <li><a href="bikes/index.html" class="nav-link">Велосипеди &amp; Тарифи</a></li>
+        <li><a href="how-it-works/index.html" class="nav-link">Інструкція</a></li>
+        <li><a href="stations/index.html" class="nav-link">Станції</a></li>
+        <li><a href="help/index.html" class="nav-link">Допомога</a></li>
         <li><a href="feedback-form/index.html" class="nav-link">Зв'язатися з нами</a></li>
       </ul>
     </nav>
@@ -152,10 +152,10 @@
   <div class="mobile-menu xl:hidden" id="mobile-menu" hidden>
     <nav aria-label="Мобільна навігація">
       <ul>
-        <li><a href="#bikes" class="nav-link" data-spy="bikes">Велосипеди &amp; Тарифи</a></li>
-        <li><a href="#how-it-works" class="nav-link" data-spy="how-it-works">Інструкція</a></li>
-        <li><a href="#stations" class="nav-link" data-spy="stations">Станції</a></li>
-        <li><a href="#help" class="nav-link" data-spy="help">Допомога</a></li>
+        <li><a href="bikes/index.html" class="nav-link">Велосипеди &amp; Тарифи</a></li>
+        <li><a href="how-it-works/index.html" class="nav-link">Інструкція</a></li>
+        <li><a href="stations/index.html" class="nav-link">Станції</a></li>
+        <li><a href="help/index.html" class="nav-link">Допомога</a></li>
         <li><a href="feedback-form/index.html" class="nav-link">Зв'язатися з нами</a></li>
       </ul>
     </nav>
@@ -183,7 +183,7 @@
             
             <div class="row">
               <a class="btn btn-accent btn-hero transition-[background-color,box-shadow,color] duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#171A18] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F3FBF3] hover:bg-[#A5DC2F] hover:shadow-[0_4px_18px_rgba(184,242,58,0.4)] dark:focus-visible:ring-[#B8F23A] dark:focus-visible:ring-offset-[#0F1210]" href="#calculator">Розрахувати вартість</a>
-              <a class="btn btn-outline btn-hero-secondary transition-[background-color,box-shadow,color] duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#171A18] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F3FBF3] hover:bg-[#171A18] hover:text-[#F3FBF3] hover:shadow-[0_8px_24px_rgba(23,26,24,0.10)] dark:focus-visible:ring-[#B8F23A] dark:focus-visible:ring-offset-[#0F1210] dark:hover:bg-[#E8EFE8] dark:hover:text-[#171A18]" href="#stations">Переглянути станції на мапі</a>
+              <a class="btn btn-outline btn-hero-secondary transition-[background-color,box-shadow,color] duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#171A18] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F3FBF3] hover:bg-[#171A18] hover:text-[#F3FBF3] hover:shadow-[0_8px_24px_rgba(23,26,24,0.10)] dark:focus-visible:ring-[#B8F23A] dark:focus-visible:ring-offset-[#0F1210] dark:hover:bg-[#E8EFE8] dark:hover:text-[#171A18]" href="stations/index.html">Переглянути станції на мапі</a>
             </div>
           </div>
 
@@ -564,73 +564,6 @@
         </div>
       </div>
 
-      <!-- Каталог велосипедів: картки синхронізовані з калькулятором -->
-      <section class="block" id="bikes" aria-labelledby="bikes-title">
-        <div class="container">
-          <p class="label">Автопарк · наявність у реальному часі</p>
-          <h2 class="title-l" id="bikes-title">Велопрокат: оберіть свій байк</h2>
-          <p class="text">Натисніть на картку або «Забронювати» — модель одразу з’явиться в калькуляторі.</p>
-
-          <!-- Картки велосипедів рендеряться з data.json (js/main.js → loadSiteData / renderBikes).
-               Поки дані вантажаться — скелетони; у разі помилки — повідомлення з кнопкою повтору. -->
-          <div class="bike-grid" id="bike-grid" aria-busy="true">
-            <div class="skeleton-card" aria-hidden="true"></div>
-            <div class="skeleton-card" aria-hidden="true"></div>
-            <div class="skeleton-card" aria-hidden="true"></div>
-          </div>
-          <div class="data-error" id="bike-grid-error" role="alert" hidden>
-            <p class="data-error__text" data-error-text>Не вдалося завантажити каталог велосипедів.</p>
-            <button type="button" class="btn btn-outline data-error__retry" data-retry>Спробувати ще</button>
-          </div>
-          <noscript><p class="text">Каталог велосипедів відображається за допомогою JavaScript. Увімкніть його або скористайтеся калькулятором нижче.</p></noscript>
-        </div>
-      </section>
-
-<!-- Нумеровані кроки реалізовані семантичним впорядкованим списком <ol> -->
-      <section class="block" id="how-it-works" aria-labelledby="steps-title">
-        <div class="container">
-          <h2 class="title-l" id="steps-title"> Прокат велосипедів онлайн без дзвінків: 3 кроки за 3–4 хвилини</h2>
-          <ol class="cards cards-3">
-            <li class="card">
-              <div class="step-num" aria-hidden="true">1</div>
-              <h3 class="title-m">Оберіть байк і розрахуйте вартість</h3>
-              <p class="text">Модель, тривалість, опції — ціна видна одразу.</p>
-            </li>
-            <li class="card">
-              <div class="step-num" aria-hidden="true">2</div>
-              <h3 class="title-m">Забронюйте та оплатіть</h3>
-              <p class="text">Телефон і оплата карткою або Apple Pay.</p>
-            </li>
-            <li class="card">
-              <div class="step-num" aria-hidden="true">3</div>
-              <h3 class="title-m">Розблокуйте смарт-замок</h3>
-              <p class="text">Введіть PIN або скануйте QR.</p>
-            </li>
-          </ol>
-        </div>
-      </section>
-
-      <section class="block video-section" id="promo-video" aria-labelledby="promo-video-title">
-        <div class="container">
-          <p class="label">Відео · як це працює</p>
-          <h2 class="title-l" id="promo-video-title">Як орендувати велосипед за 90 секунд</h2>
-          <div class="video-responsive">
-            <!-- Фасад: плеєр YouTube (~1 МБ JS і сторонні cookie) вантажиться лише після кліку; js/main.js -->
-            <button type="button" class="video-facade"
-              data-video-src="https://www.youtube-nocookie.com/embed/yQqCLvzoa8U?autoplay=1"
-              data-video-title="Відео: як орендувати велосипед у BikeDash"
-              aria-label="Відтворити відео: як орендувати велосипед за 90 секунд">
-              <picture>
-                <source srcset="https://i.ytimg.com/vi_webp/yQqCLvzoa8U/sddefault.webp" type="image/webp">
-                <img class="video-facade__poster" src="https://i.ytimg.com/vi/yQqCLvzoa8U/hqdefault.jpg" alt="" width="640" height="480" loading="lazy" decoding="async">
-              </picture>
-              <span class="video-facade__play" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.52.85l10.4-6.5a1 1 0 0 0 0-1.7L9.52 4.65A1 1 0 0 0 8 5.5z"/></svg>
-              </span>
-            </button>
-          </div>
-        </div>
-      </section>
 
       <section class="py-14 sm:py-20" aria-labelledby="reviews-title">
         <div class="mx-auto max-w-6xl px-4">
@@ -681,189 +614,6 @@
           </div>
         </div>
       </section>
-
-      <section class="py-14 sm:py-20 bg-white border-t border-neutral-200 dark:bg-[#181C19] dark:border-[#2C332D]" aria-labelledby="gallery-title">
-        <div class="mx-auto max-w-6xl px-4">
-          <div class="text-center max-w-2xl mx-auto mb-10 sm:mb-14">
-            <p class="label mb-3">Галерея</p>
-            <h2 id="gallery-title" class="text-3xl sm:text-4xl font-extrabold tracking-tight text-neutral-900 leading-tight dark:text-[#E8EFE8]">
-              Наші велосипеди в руках
-            </h2>
-            <p class="mt-4 text-neutral-600 leading-relaxed dark:text-[#A3ACA3]">
-              Подивіться, як виглядає прокат BikeDash наживо. Натисніть на фото, щоб відкрити його на весь екран.
-            </p>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            <a
-              href="assets/images/gallery/bike1.webp"
-              data-fancybox="bike-gallery"
-              data-caption="Міський велосипед BikeDash Cruiser — ідеальний для прогулянок набережною"
-              class="group relative [display:block] overflow-hidden rounded-2xl border border-neutral-200 shadow-sm focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:ring-offset-2 dark:border-[#2C332D]"
-              aria-label="BikeDash Cruiser — міський: відкрити фото"
-            >
-              <picture class="[display:block]">
-                <source type="image/avif" srcset="assets/images/gallery/bike1-400.avif 400w, assets/images/gallery/bike1-800.avif 800w" sizes="(min-width: 1024px) 370px, (min-width: 640px) calc(50vw - 40px), calc(100vw - 32px)">
-                <img
-                  src="assets/images/gallery/bike1-800.webp"
-                  srcset="assets/images/gallery/bike1-400.webp 400w, assets/images/gallery/bike1-800.webp 800w"
-                  sizes="(min-width: 1024px) 370px, (min-width: 640px) calc(50vw - 40px), calc(100vw - 32px)"
-                  alt="Темно-синій міський велосипед BikeDash Cruiser з плетеним кошиком і шкіряним сідлом"
-                  width="800" height="597" loading="lazy" decoding="async"
-                  class="w-full h-64 object-cover transition-transform duration-500 group-hover:scale-105"
-                />
-              </picture>
-              <span class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-neutral-900/80 to-transparent p-4 text-sm font-medium text-white">
-                BikeDash Cruiser — міський
-              </span>
-            </a>
-
-            <a
-              href="assets/images/gallery/bike2.webp"
-              data-fancybox="bike-gallery"
-              data-caption="Електровелосипед BikeDash Volt — до 80 км ходу на одному заряді"
-              class="group relative [display:block] overflow-hidden rounded-2xl border border-neutral-200 shadow-sm focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:ring-offset-2 dark:border-[#2C332D]"
-              aria-label="BikeDash Volt — електро: відкрити фото"
-            >
-              <picture class="[display:block]">
-                <source type="image/avif" srcset="assets/images/gallery/bike2-400.avif 400w, assets/images/gallery/bike2-800.avif 800w" sizes="(min-width: 1024px) 370px, (min-width: 640px) calc(50vw - 40px), calc(100vw - 32px)">
-                <img
-                  src="assets/images/gallery/bike2-800.webp"
-                  srcset="assets/images/gallery/bike2-400.webp 400w, assets/images/gallery/bike2-800.webp 800w"
-                  sizes="(min-width: 1024px) 370px, (min-width: 640px) calc(50vw - 40px), calc(100vw - 32px)"
-                  alt="Сірий електровелосипед BikeDash Volt з батареєю в рамі та дисковими гальмами"
-                  width="800" height="597" loading="lazy" decoding="async"
-                  class="w-full h-64 object-cover transition-transform duration-500 group-hover:scale-105"
-                />
-              </picture>
-              <span class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-neutral-900/80 to-transparent p-4 text-sm font-medium text-white">
-                BikeDash Volt — електро
-              </span>
-            </a>
-
-            <a
-              href="assets/images/gallery/bike3.webp"
-              data-fancybox="bike-gallery"
-              data-caption="Гірський велосипед BikeDash Trail — для виїздів за місто"
-              class="group relative [display:block] overflow-hidden rounded-2xl border border-neutral-200 shadow-sm focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:ring-offset-2 dark:border-[#2C332D]"
-              aria-label="BikeDash Trail — гірський: відкрити фото"
-            >
-              <picture class="[display:block]">
-                <source type="image/avif" srcset="assets/images/gallery/bike3-400.avif 400w, assets/images/gallery/bike3-800.avif 800w" sizes="(min-width: 1024px) 370px, (min-width: 640px) calc(50vw - 40px), calc(100vw - 32px)">
-                <img
-                  src="assets/images/gallery/bike3-800.webp"
-                  srcset="assets/images/gallery/bike3-400.webp 400w, assets/images/gallery/bike3-800.webp 800w"
-                  sizes="(min-width: 1024px) 370px, (min-width: 640px) calc(50vw - 40px), calc(100vw - 32px)"
-                  alt="Зелений гірський велосипед BikeDash Trail з амортизаційною вилкою та позашляховими шинами"
-                  width="800" height="597" loading="lazy" decoding="async"
-                  class="w-full h-64 object-cover transition-transform duration-500 group-hover:scale-105"
-                />
-              </picture>
-              <span class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-neutral-900/80 to-transparent p-4 text-sm font-medium text-white">
-                BikeDash Trail — гірський
-              </span>
-            </a>
-          </div>
-        </div>  
-      </section>
-
-
-      <!-- Секція локацій: список станцій і <figure> з мапою -->
-      <section class="block block-dark" id="stations" aria-labelledby="stations-title">
-        <div class="container">
-          <p class="label">GPS-локації · живий статус хабів</p>
-          <h2 class="title-l" id="stations-title">Станції прокату в реальному часі</h2>
-          
-
-          <div class="station-list" id="station-list" role="group" aria-label="Станції прокату у Львові">
-            <button
-              type="button"
-              class="station-pill is-active"
-              aria-pressed="true"
-              data-station-name="Площа Ринок (Хаб #1)"
-              data-station-address="вул. Сербська, 2 · 120 м від вас"
-              data-station-bikes="Вільні велосипеди: 8 (4 Turbo, 4 City)"
-              data-station-map="https://maps.google.com/maps?q=Львів,+Площа+Ринок&t=&z=15&ie=UTF8&iwloc=&output=embed"
-            >
-              <span class="station-pill__title">Площа Ринок (Хаб #1)</span>
-              <span class="station-pill__meta">вул. Сербська, 2 · 8 вільних</span>
-            </button>
-
-            <button
-              type="button"
-              class="station-pill"
-              aria-pressed="false"
-              data-station-name="Оперний театр (Хаб #2)"
-              data-station-address="просп. Свободи, 28 · 450 м від вас"
-              data-station-bikes="Вільні велосипеди: 6 (3 Turbo, 2 City, 1 Trail)"
-              data-station-map="https://maps.google.com/maps?q=Львів,+проспект+Свободи,+28&t=&z=15&ie=UTF8&iwloc=&output=embed"
-            >
-              <span class="station-pill__title">Оперний театр (Хаб #2)</span>
-              <span class="station-pill__meta">просп. Свободи, 28 · 6 вільних</span>
-            </button>
-          </div>
-
-          <div class="map-area">
-            <figure class="map-embed map-embed--large">
-              <!-- Фасад: мапа Google (сторонні cookie, важкий JS) вантажиться після кліку або вибору станції; js/main.js -->
-              <button type="button" class="map-facade" id="stations-map-facade"
-                data-map-src="https://maps.google.com/maps?q=Львів,+Площа+Ринок&t=&z=15&ie=UTF8&iwloc=&output=embed"
-                data-map-title="Інтерактивна мапа станцій прокату BikeDash у Львові"
-                data-map-id="stations-map-iframe">
-                <svg class="map-facade__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
-                <span>Показати мапу станцій</span>
-              </button>
-              <figcaption class="text-s">Станції прокату BikeDash у Львові. Оберіть станцію на мапі або в списку.</figcaption>
-            </figure>
-            <aside class="card station-card" aria-labelledby="selected-station-title">
-              <p class="text-s">Обрана станція</p>
-              <h3 class="title-m" id="selected-station-title">Площа Ринок (Хаб #1)</h3>
-              <p class="text-s" id="selected-station-address">вул. Сербська, 2 · 120 м від вас</p>
-              <p class="text" id="selected-station-bikes">Вільні велосипеди: 8 (4 Turbo, 4 City)</p>
-              <a class="btn btn-accent transition-[background-color,box-shadow,color] duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#171A18] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F3FBF3] hover:bg-[#A5DC2F] hover:shadow-[0_4px_18px_rgba(184,242,58,0.4)] dark:focus-visible:ring-[#B8F23A] dark:focus-visible:ring-offset-[#0F1210]" href="#calculator" data-scroll-flash="calculator">Забронювати</a>
-            </aside>
-          </div>
-        </div>
-      </section>
-
-      <!-- Допомога та FAQ з виправленою структурою відповідей та семантичним тегом <address> -->
-      <section class="block" id="help" aria-labelledby="help-title">
-        <div class="container">
-          <p class="label">Підтримка 24/7</p>
-          <h2 class="title-l" id="help-title">Допомога на дорозі та найчастіші питання</h2>
-          
-          <div class="support">
-            <section class="faq" aria-labelledby="faq-title">
-              <h3 class="sr-only" id="faq-title">Поширені запитання</h3>
-              <article class="faq-item">
-                <h4 class="title-s">Як відкрити замок після успішної оплати?</h4>
-                <p class="text">Після оплати ви отримаєте 4-значний PIN-код та QR-код. Введіть PIN на замку або скануйте QR — замок розблокується за 3 секунди.</p>
-              </article>
-              <article class="faq-item">
-                <h4 class="title-s">Що робити, якщо стався прокол або несправність?</h4>
-                <p class="text">Зв'яжіться з нашою підтримкою через Telegram-бот або зателефонуйте на гарячу лінію. Мобільна бригада оперативно замінить байк або здійснить ремонт на місці.</p>
-              </article>
-              <article class="faq-item">
-                <h4 class="title-s">Як завершити поїздку та повернути велосипед?</h4>
-                <p class="text">Припаркуйте велосипед у будь-якому офіційному хабі BikeDash, закрийте замок до клацання та підтвердіть завершення поїздки в системі.</p>
-              </article>
-            </section>
-
-            <aside class="card" aria-labelledby="emergency-title">
-              <h3 class="title-m" id="emergency-title">Екстрена допомога 24/7</h3>
-              <address class="contact-info">
-                <p class="text">Гаряча лінія: <a href="tel:0800332211">0 800 33-22-11</a> (безкоштовно)</p>
-                <p class="text">Telegram SOS-бот: <a href="https://t.me/BikeDash_SOS_Bot" rel="noopener noreferrer">@BikeDash_SOS_Bot</a></p>
-              </address>
-              <form class="sos-form" id="sos-form" aria-label="Форма термінового виклику">
-                <input type="tel" id="sos-phone" class="input tabular-nums" placeholder="+380 (__) ___-__-__" aria-label="Номер телефону для екстреного зв'язку" autocomplete="tel" inputmode="tel" maxlength="19" required>
-                <button type="submit" class="btn btn-primary transition-[background-color,box-shadow,color] duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#171A18] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F3FBF3] hover:bg-[#262B28] hover:shadow-[0_8px_24px_rgba(23,26,24,0.10)] dark:focus-visible:ring-[#B8F23A] dark:focus-visible:ring-offset-[#0F1210] dark:hover:bg-white">Надіслати термінове повідомлення</button>
-              </form>
-              <p class="text-s" id="sos-status" role="status"></p>
-            </aside>
-          </div>
-        </div>
-      </section>
     </main>
 
     <!-- Підвал сайту: виправлено заголовки (h3 замість h2), додано <address>, <nav> та <small> -->
@@ -900,13 +650,13 @@
               <a href="#home" class="text-gray-300 hover:text-[#B8F23A] transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-[#B8F23A] focus:ring-offset-2 focus:ring-offset-[#171A18] rounded py-1.5 px-1 flex w-full">Головна</a>
             </li>
             <li>
-              <a href="#stations" class="text-gray-300 hover:text-[#B8F23A] transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-[#B8F23A] focus:ring-offset-2 focus:ring-offset-[#171A18] rounded py-1.5 px-1 flex w-full">Станції прокату</a>
+              <a href="stations/index.html" class="text-gray-300 hover:text-[#B8F23A] transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-[#B8F23A] focus:ring-offset-2 focus:ring-offset-[#171A18] rounded py-1.5 px-1 flex w-full">Станції прокату</a>
             </li>
             <li>
-              <a href="#bikes" class="text-gray-300 hover:text-[#B8F23A] transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-[#B8F23A] focus:ring-offset-2 focus:ring-offset-[#171A18] rounded py-1.5 px-1 flex w-full">Тарифи & Велосипеди</a>
+              <a href="bikes/index.html" class="text-gray-300 hover:text-[#B8F23A] transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-[#B8F23A] focus:ring-offset-2 focus:ring-offset-[#171A18] rounded py-1.5 px-1 flex w-full">Тарифи & Велосипеди</a>
             </li>
             <li>
-              <a href="#how-it-works" class="text-gray-300 hover:text-[#B8F23A] transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-[#B8F23A] focus:ring-offset-2 focus:ring-offset-[#171A18] rounded py-1.5 px-1 flex w-full">Інструкція</a>
+              <a href="how-it-works/index.html" class="text-gray-300 hover:text-[#B8F23A] transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-[#B8F23A] focus:ring-offset-2 focus:ring-offset-[#171A18] rounded py-1.5 px-1 flex w-full">Інструкція</a>
             </li>
           </ul>
         </nav>
@@ -925,10 +675,10 @@
             <a href="feedback-form/index.html" class="text-gray-300 hover:text-[#B8F23A] transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-[#B8F23A] focus:ring-offset-2 focus:ring-offset-[#171A18] rounded py-1.5 px-1 flex w-full">Довгостроковий прокат</a>
           </li>
           <li>
-            <a href="#help" class="text-gray-300 hover:text-[#B8F23A] transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-[#B8F23A] focus:ring-offset-2 focus:ring-offset-[#171A18] rounded py-1.5 px-1 flex w-full">Питання та відповіді (FAQ)</a>
+            <a href="help/index.html" class="text-gray-300 hover:text-[#B8F23A] transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-[#B8F23A] focus:ring-offset-2 focus:ring-offset-[#171A18] rounded py-1.5 px-1 flex w-full">Питання та відповіді (FAQ)</a>
           </li>
           <li>
-            <a href="#help" class="text-gray-300 hover:text-[#B8F23A] transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-[#B8F23A] focus:ring-offset-2 focus:ring-offset-[#171A18] rounded py-1.5 px-1 flex w-full">Кризові сценарії</a>
+            <a href="help/index.html" class="text-gray-300 hover:text-[#B8F23A] transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-[#B8F23A] focus:ring-offset-2 focus:ring-offset-[#171A18] rounded py-1.5 px-1 flex w-full">Кризові сценарії</a>
           </li>
         </ul>
       </div>

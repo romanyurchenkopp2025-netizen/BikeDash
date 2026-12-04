@@ -14,10 +14,11 @@ export const readJson = (relPath) => JSON.parse(readText(relPath));
 /** Головна сторінка в jsdom з виконаними скриптами (за замовчуванням — віджет калькулятора).
  *  Асинхронна: чекає справжню подію DOMContentLoaded від jsdom (а не генерує її вручну),
  *  щоб обробники виконалися рівно один раз — як у браузері. */
-export async function loadPage({ scripts = ['js/widget.js'], beforeScripts } = {}) {
-  const html = readText('index.html').replace(/<script\b[^>]*\bsrc=[^>]*><\/script>/g, '');
+export async function loadPage({ page = 'index.html', query = '', scripts = ['js/widget.js'], beforeScripts } = {}) {
+  const html = readText(page).replace(/<script\b[^>]*\bsrc=[^>]*><\/script>/g, '');
   const dom = new JSDOM(html, {
-    url: 'http://localhost/',
+    // адреса як на сайті: bikes/index.html → http://localhost/bikes/ (відносні шляхи рахуються від неї)
+    url: 'http://localhost/' + page.replace(/index\.html$/, '') + query,
     runScripts: 'outside-only',
     pretendToBeVisual: true
   });

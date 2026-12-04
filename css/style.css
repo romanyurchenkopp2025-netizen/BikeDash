@@ -379,6 +379,7 @@ h1, h2, h3, h4, h5, h6 {
   color: var(--color-text-inverse);
 }
 
+.block-dark h1,
 .block-dark h2,
 .block-dark h3 {
   color: var(--color-text-inverse-strong);

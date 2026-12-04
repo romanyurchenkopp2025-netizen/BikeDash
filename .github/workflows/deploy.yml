@@ -69,13 +69,16 @@ jobs:
       - name: Перевірити, що всі локальні файли зі сторінок є в public/
         working-directory: public
         run: |
-          node <<'NODE'
-          const fs = require('fs');
-          const path = require('path');
-          // локальні посилання src/href/srcset на css, js, шрифти, зображення (без http://, #; ?v=хеш відкидається)
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          import path from 'node:path';
+          import { pathToFileURL } from 'node:url';
+          // список усіх сторінок — той самий, що для збірки й тестів
+          const { PAGES } = await import(pathToFileURL(path.resolve('../scripts/pages.mjs')).href);
+          // локальні посилання src/href/srcset на css, js, шрифти, зображення, сторінки (без http://, #; ?v=хеш відкидається)
           const re = /(?:src|href|srcset)="([^"#:?]+\.(?:css|js|svg|woff2|webp|avif|jpe?g|png|html))(?:\?[^"]*)?"/g;
-          const refs = new Set(['data.json', 'robots.txt', 'sitemap.xml']); // підвантажується скриптом / читають пошуковики
-          for (const page of ['index.html', 'feedback-form/index.html']) {
+          const refs = new Set(['data.json', 'robots.txt', 'sitemap.xml', ...PAGES]); // підвантажується скриптом / читають пошуковики
+          for (const page of PAGES) {
             const html = fs.readFileSync(page, 'utf8');
             for (const [, ref] of html.matchAll(re)) {
               refs.add(ref.startsWith('/') ? ref.slice(1) : path.posix.join(path.posix.dirname(page), ref));
@@ -129,7 +132,7 @@ jobs:
         run: |
           set -e
           sleep 10
-          for path in / /data.json /assets/images/og-bikedash.jpg /feedback-form/ /sitemap.xml; do
+          for path in / /bikes/ /how-it-works/ /stations/ /help/ /feedback-form/ /data.json /assets/images/og-bikedash.jpg /sitemap.xml; do
             code=$(curl -s -o /dev/null -w '%{http_code}' "$SITE$path")
             echo "$path → $code"
             [ "$code" = "200" ] || { echo "::error::$path повертає $code"; exit 1; }

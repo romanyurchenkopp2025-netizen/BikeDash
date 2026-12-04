@@ -6,7 +6,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { transformSync } from 'esbuild';
 
-const PAGES = ['index.html', 'feedback-form/index.html'];
+import { PAGES } from './pages.mjs';
 const MARKER = /<script data-inline-theme>[\s\S]*?<\/script>|<script src="(?:\.\.\/)?js\/theme\.min\.js"><\/script>/;
 
 const code = transformSync(readFileSync('js/theme.js', 'utf8'), { loader: 'js', minify: true }).code.trim();

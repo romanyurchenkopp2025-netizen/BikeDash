@@ -7,6 +7,17 @@
    ========================================================================== */
 'use strict';
 
+/* Корінь сайту (абсолютна адреса з «/» в кінці). Сторінки лежать на різній глибині
+   (index.html, bikes/index.html, …), тому data.json і vendor/ рахуємо від кореня, а не від сторінки.
+   Скрипт лежить у js/, отже корінь — на рівень вище; запасний варіант — від підключеного CSS. */
+const SITE_ROOT = (() => {
+  const script = document.currentScript && document.currentScript.src;
+  if (script) return new URL('../', script).href;
+  const css = document.querySelector('link[rel="stylesheet"][href*="css/site.min.css"]');
+  return css ? new URL('../', css.href).href : new URL('./', window.location.href).href;
+})();
+const siteUrl = (path) => new URL(path, SITE_ROOT).href;
+
 document.addEventListener('DOMContentLoaded', () => {
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -55,8 +66,10 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   /* ---------- Кнопки «Забронювати» в хедері → калькулятор ---------- */
+  // На головній — плавний скрол до калькулятора; на інших сторінках — звичайний перехід за посиланням
   document.querySelectorAll('[data-scroll-flash]').forEach((link) => {
     link.addEventListener('click', (e) => {
+      if (!document.getElementById(link.dataset.scrollFlash)) return;
       e.preventDefault();
       goTo(link.dataset.scrollFlash, '#step-bike');
     });
@@ -194,6 +207,15 @@ document.addEventListener('DOMContentLoaded', () => {
   /* ---------- Картки велосипедів ↔ калькулятор (widget.js) ---------- */
   // Картки створюються динамічно з data.json, тому обробник — делегований на контейнер
   const bikeGrid = document.getElementById('bike-grid');
+  const hasCalculator = () => Boolean(document.getElementById('calculator'));
+
+  // Адреса калькулятора на головній з уже обраною моделлю: index.html?bike=<назва>#calculator
+  function calculatorUrl(bikeName) {
+    const url = new URL('index.html', SITE_ROOT);
+    if (bikeName) url.searchParams.set('bike', bikeName);
+    url.hash = 'calculator';
+    return url.href;
+  }
 
   function selectBike(card, scroll) {
     const radio = [...document.querySelectorAll('#calculator input[name="bike-type"]')]
@@ -208,6 +230,12 @@ document.addEventListener('DOMContentLoaded', () => {
   bikeGrid?.addEventListener('click', (e) => {
     const card = e.target.closest('.bike-card');
     if (!card) return;
+    if (!hasCalculator()) {
+      // Сторінка каталогу: клік на картку чи «Забронювати» веде на калькулятор головної з обраною моделлю;
+      // посилання в назві працює саме (його href уже вказує туди ж)
+      if (!e.target.closest('a')) window.location.href = calculatorUrl(card.dataset.bike);
+      return;
+    }
     if (e.target.closest('.bike-card__btn')) {
       selectBike(card, true);
       return;
@@ -225,6 +253,20 @@ document.addEventListener('DOMContentLoaded', () => {
       card.classList.toggle('is-selected', Boolean(selectedBikeName) && card.dataset.bike === selectedBikeName);
     });
   };
+  // Перехід зі сторінки каталогу: index.html?bike=<назва>#calculator — одразу обираємо модель
+  const requestedBike = new URLSearchParams(window.location.search).get('bike');
+  if (requestedBike && hasCalculator()) {
+    const radio = [...document.querySelectorAll('#calculator input[name="bike-type"]')]
+      .find((r) => r.dataset.name === requestedBike);
+    if (radio && !radio.checked) {
+      radio.checked = true;
+      radio.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    if (radio && window.location.hash === '#calculator') {
+      requestAnimationFrame(() => goTo('calculator', '#step-bike'));
+    }
+  }
+
   const checkedBike = document.querySelector('#calculator input[name="bike-type"]:checked');
   window.syncBikeCards(checkedBike?.dataset.name || null);
 
@@ -232,7 +274,7 @@ document.addEventListener('DOMContentLoaded', () => {
      Mock-дані: каталог велосипедів і відгуки завантажуються з data.json
      (асинхронний fetch + async/await) і рендеряться в DOM
      ========================================================================== */
-  const DATA_URL = 'data.json';
+  const DATA_URL = siteUrl('data.json'); // від кореня сайту — працює на будь-якій сторінці
   const FETCH_TIMEOUT_MS = 8000;
   let siteDataPromise = null;
 
@@ -374,7 +416,7 @@ document.addEventListener('DOMContentLoaded', () => {
           h('span', { class: 'bike-card__dot' }), status.text)
       ),
       isText(bike.category) ? h('p', { class: 'bike-card__class', text: bike.category }) : null,
-      h('h3', { class: 'bike-card__title', id: titleId }, h('a', { href: '#calculator', text: bike.title })),
+      h('h2', { class: 'bike-card__title', id: titleId }, h('a', { href: hasCalculator() ? '#calculator' : calculatorUrl(bike.calculatorName), text: bike.title })),
       isText(bike.description) ? h('p', { class: 'bike-card__desc', text: bike.description }) : null,
       specs.length ? h('dl', { class: 'bike-card__specs' },
         specs.map((spec) => h('div', {},
@@ -539,7 +581,8 @@ document.addEventListener('DOMContentLoaded', () => {
     box?.querySelector('[data-retry]')?.addEventListener('click', () => renderSiteData());
   });
 
-  renderSiteData();
+  // data.json потрібен лише сторінкам з каталогом (bikes/) або відгуками (головна)
+  if (bikeGrid || reviewsList) renderSiteData();
 
   /* ---------- Телефон: незмінний префікс +380, маска +380 (XX) XXX-XX-XX та валідація ---------- */
   function pluralDigits(n) {
@@ -960,8 +1003,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (reviewsEl) {
     const loadReviews = () => loadLibrary({
-      css: 'vendor/swiper/swiper-bundle.min.css',
-      js: 'vendor/swiper/swiper-bundle.min.js'
+      css: siteUrl('vendor/swiper/swiper-bundle.min.css'),
+      js: siteUrl('vendor/swiper/swiper-bundle.min.js')
     }).then(() => {
       swiperLoaded = true;
       tryInitReviews();
@@ -986,8 +1029,8 @@ document.addEventListener('DOMContentLoaded', () => {
   function loadFancybox() {
     if (fancyboxReady) return fancyboxReady;
     fancyboxReady = loadLibrary({
-      css: 'vendor/fancybox/fancybox.css',
-      js: 'vendor/fancybox/fancybox.umd.js'
+      css: siteUrl('vendor/fancybox/fancybox.css'),
+      js: siteUrl('vendor/fancybox/fancybox.umd.js')
     }).then(() => {
       Fancybox.bind('[data-fancybox="bike-gallery"]', {
         showClass: 'f-fadeIn',

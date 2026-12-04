@@ -4,6 +4,7 @@
 import { cpSync, rmSync, mkdirSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { dirname, join, posix } from 'node:path';
+import { PAGES } from './pages.mjs';
 
 const OUT = 'public';
 const ITEMS = [
@@ -15,6 +16,10 @@ const ITEMS = [
   'js',
   'vendor',
   'assets',
+  'bikes',
+  'how-it-works',
+  'stations',
+  'help',
   'feedback-form'
 ];
 
@@ -31,7 +36,6 @@ for (const item of ITEMS) {
 
 // Версіонування CSS/JS: ?v=<хеш вмісту>. vercel.json кешує /css і /js на рік (immutable);
 // після зміни файлу змінюється хеш → браузер одразу бере нову версію, а не стару з кешу.
-const PAGES = ['index.html', 'feedback-form/index.html'];
 const LOCAL_ASSET = /(\b(?:src|href)=")((?![a-z]+:|\/\/|\/_vercel\/|#)[^"?#]+\.(?:css|js))(")/g;
 let versioned = 0;
 for (const page of PAGES) {

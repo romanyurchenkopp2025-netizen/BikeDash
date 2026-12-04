@@ -4,10 +4,10 @@ import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
 import { readText } from './helpers.mjs';
 
-const PAGES = {
-  'index.html': 'https://bikedash.vercel.app/',
-  'feedback-form/index.html': 'https://bikedash.vercel.app/feedback-form/'
-};
+import { PAGES as PAGE_FILES } from '../scripts/pages.mjs';
+
+// файл → канонічна адреса: bikes/index.html → https://bikedash.vercel.app/bikes/
+const PAGES = Object.fromEntries(PAGE_FILES.map((f) => [f, 'https://bikedash.vercel.app/' + f.replace(/index\.html$/, '')]));
 
 for (const [file, url] of Object.entries(PAGES)) {
   describe(`метатеги: ${file}`, () => {

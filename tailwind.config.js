@@ -4,7 +4,7 @@
 module.exports = {
   // Темна тема вмикається класом .dark на <html> (ставить js/theme.js), а не лише системним налаштуванням
   darkMode: 'class',
-  content: ['./index.html', './js/main.js', './js/widget.js', './js/theme.js'],
+  content: ['./index.html', './bikes/index.html', './how-it-works/index.html', './stations/index.html', './help/index.html', './js/main.js', './js/widget.js', './js/theme.js'],
   theme: {
     extend: {
       colors: {
